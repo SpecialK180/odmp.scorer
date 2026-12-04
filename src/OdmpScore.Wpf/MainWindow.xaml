@@ -1,0 +1,812 @@
+﻿<Window x:Class="OdmpScore.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OdmpScore.Wpf.Resources"
+        xmlns:views="clr-namespace:OdmpScore.Wpf.Views"
+        xmlns:storage="clr-namespace:OdmpScore.Storage;assembly=OdmpScore.Storage"
+        xmlns:vm="clr-namespace:OdmpScore.Wpf.ViewModels"
+        Title="{Binding Source={x:Static res:Strings.Texts}, Path=[App_Title]}"
+        Height="720" Width="1280" MinHeight="420" MinWidth="720"
+        FontSize="{Binding FontPoints}"
+        FontFamily="{DynamicResource UiFont}"
+        Typography.NumeralAlignment="Tabular"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <views:UpperCaseConverter x:Key="UpperCase" />
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="18,14" />
+        </Style>
+        <Style x:Key="SectionHeading" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource LabelBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="FontSize" Value="{Binding DataContext.StatisticHeadingFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+        </Style>
+        <!-- A statistics panel has two blocks, "Gesamt" and "Averages"; a block without figures is not shown. -->
+        <Style x:Key="TotalsSection" TargetType="StackPanel">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasTotals}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="AveragesSection" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,12,0,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasAverages}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- The player's name is in the header already; the statistics card only says who began the leg. -->
+        <DataTemplate x:Key="FirstBadgeTemplate">
+            <TextBlock x:Name="FirstBadge" HorizontalAlignment="Center" Margin="0,0,0,8" Visibility="Hidden"
+                       Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_First]}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                       FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsStarter}" Value="True">
+                    <Setter TargetName="FirstBadge" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{Binding DataContext.TableFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0,8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource RemainingTextBrush}" />
+        </Style>
+        <Style x:Key="ScoredText" TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHigh}" Value="True">
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- A scored cell: the score, or, while it is being changed, a field that holds the typed score. -->
+        <DataTemplate x:Key="ScoredCellTemplate">
+            <Grid>
+                <TextBlock Text="{Binding Text}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource ScoredText}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox x:Name="CellEditBox" views:ScoreInputFilter.IsEnabled="True" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"
+                         TextAlignment="Center" VerticalContentAlignment="Center" BorderThickness="3" BorderBrush="{DynamicResource AccentBrush}"
+                         Background="{DynamicResource InputCellBrush}" Foreground="#FF000000" CaretBrush="#FF0B2870"
+                         FontSize="{Binding DataContext.TableFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                         Text="{Binding DataContext.Match.InputText, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
+                         PreviewKeyDown="OnEditKeyDown" IsVisibleChanged="OnEditVisibleChanged" />
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="DartsText" TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+            <Setter Property="FontSize" Value="{Binding DataContext.DartsFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
+        <Style x:Key="HeadText" TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+            <Setter Property="FontSize" Value="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="Padding" Value="0,6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="TableCell" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource TableBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource InputCellBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="MiddleCell" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource MiddleColumnBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <DataTemplate x:Key="StatisticLineTemplate">
+            <DockPanel Margin="0,3">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Margin="8,0,0,0" FontWeight="SemiBold"
+                           FontSize="{Binding DataContext.StatisticFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="{Binding DataContext.StatisticFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="ScoreRowTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="{Binding SecondDartsWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdScoredWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdToGoWidth}" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource TableCell}" DataContext="{Binding Items[0]}" MouseLeftButtonDown="OnCellClick">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ScoredCellTemplate}" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource TableCell}" DataContext="{Binding Items[0]}">
+                    <TextBlock Style="{StaticResource CellText}" Text="{Binding Remaining}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource MiddleCell}">
+                    <TextBlock Style="{StaticResource DartsText}" Text="{Binding Darts}" />
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource TableCell}" DataContext="{Binding Items[1]}" MouseLeftButtonDown="OnCellClick">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ScoredCellTemplate}" />
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource TableCell}" DataContext="{Binding Items[1]}">
+                    <TextBlock Style="{StaticResource CellText}" Text="{Binding Remaining}" />
+                </Border>
+                <Border Grid.Column="5" Style="{StaticResource MiddleCell}">
+                    <TextBlock Style="{StaticResource DartsText}" Text="{Binding Darts}" />
+                </Border>
+                <Border Grid.Column="6" Style="{StaticResource TableCell}" DataContext="{Binding Third}" MouseLeftButtonDown="OnCellClick">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ScoredCellTemplate}" />
+                </Border>
+                <Border Grid.Column="7" Style="{StaticResource TableCell}" DataContext="{Binding Third}">
+                    <TextBlock Style="{StaticResource CellText}" Text="{Binding Remaining}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="SummaryStatRowTemplate">
+            <StackPanel>
+            <TextBlock x:Name="TotalsHeading" Visibility="Collapsed" FontWeight="SemiBold" Foreground="{DynamicResource LabelBrush}" Margin="0,8,0,2"
+                       Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Totals]}" />
+            <TextBlock x:Name="AveragesHeading" Visibility="Collapsed" FontWeight="SemiBold" Foreground="{DynamicResource LabelBrush}" Margin="0,14,0,2"
+                       Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Averages]}" />
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Values}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsTotalsStart}" Value="True">
+                    <Setter TargetName="TotalsHeading" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAveragesStart}" Value="True">
+                    <Setter TargetName="AveragesHeading" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="SummaryLegRowTemplate">
+            <Border x:Name="LegRow" Padding="0,5" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="0,0,0,1" Background="Transparent" Cursor="Hand"
+                    MouseLeftButtonDown="OnSummaryLegClick">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding Starter}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Winner}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Text="{Binding Darts}" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Text="{Binding Finish}" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MatchViewModel}">
+            <DockPanel>
+            <Button x:Name="SummaryToggle" DockPanel.Dock="Bottom" Margin="8,4" Padding="10,4" HorizontalAlignment="Left"
+                    Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_ShowSummary]}" Command="{Binding ToggleSummaryCommand}"
+                    Visibility="{Binding IsSummaryToggleVisible, Converter={StaticResource BoolToVisibility}}" />
+            <Grid>
+            <ScrollViewer x:Name="SummaryPanel" VerticalScrollBarVisibility="Auto" Padding="16,12"
+                          Visibility="{Binding IsSummaryVisible, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel DataContext="{Binding Summary}">
+                    <TextBlock x:Name="SummaryHeadline" Text="{Binding Headline}" FontSize="{Binding DataContext.HeaderScoreFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                               FontFamily="{DynamicResource NumberFont}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Names}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <ItemsControl x:Name="SummaryStats" ItemsSource="{Binding Stats}" ItemTemplate="{StaticResource SummaryStatRowTemplate}" />
+                    <!-- Doubles with recorded throwers: the figures of every player, after the match only. -->
+                    <StackPanel x:Name="SummaryPlayers" Visibility="{Binding HasPlayerStats, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_Players]}" FontWeight="Bold" Margin="0,16,0,4" />
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="3*" />
+                            </Grid.ColumnDefinitions>
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding PlayerNames}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                        <ItemsControl x:Name="SummaryPlayerStats" ItemsSource="{Binding PlayerStats}" ItemTemplate="{StaticResource SummaryStatRowTemplate}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_Legs]}" FontWeight="Bold" Margin="0,16,0,4" />
+                    <Grid Margin="0,0,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_Leg]}" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_Starter]}" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_Winner]}" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Grid.Column="3" Text="{Binding DartsHeader}" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="4" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Summary_Finish]}" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl x:Name="SummaryLegs" ItemsSource="{Binding Legs}" ItemTemplate="{StaticResource SummaryLegRowTemplate}" />
+                </StackPanel>
+            </ScrollViewer>
+            <DockPanel>
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSummaryVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+                    <StackPanel x:Name="DecisionPanel" Visibility="{Binding HasDecision, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,8">
+                        <TextBlock x:Name="DecisionTitle" Text="{Binding Decision.Title}" FontWeight="Bold" Margin="0,0,0,4" />
+                        <ItemsControl x:Name="DecisionButtons" ItemsSource="{Binding Decision.Options}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Margin="4" Padding="8,10" IsEnabled="{Binding IsEnabled}"
+                                            Command="{Binding DataContext.ChooseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding Number}">
+                                        <TextBlock TextWrapping="Wrap" TextAlignment="Center">
+                                            <Run Text="{Binding Number, Mode=OneWay}" FontWeight="Bold" /><Run Text="  " /><Run Text="{Binding Label, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <TextBlock x:Name="ComputerDartsLine" Text="{Binding ComputerDartsText}" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"
+                               Visibility="{Binding IsComputerThrowing, Converter={StaticResource BoolToVisibility}}" />
+                    <Button x:Name="ResumeComputerButton" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Decision_ComputerGo]}" Command="{Binding ResumeComputerCommand}" HorizontalAlignment="Left" Padding="8,4" Margin="0,4,0,0"
+                            Visibility="{Binding IsComputerStopped, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock x:Name="HintText" Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="#FFC62828" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Top">
+                    <Grid x:Name="TableHeader">
+                        <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="{Binding SecondDartsWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdScoredWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdToGoWidth}" />
+                </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_Scored]}" /></Border>
+                        <Border Grid.Column="1" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_ToGo]}" /></Border>
+                        <Border Grid.Column="2" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_Darts]}" /></Border>
+                        <Border Grid.Column="3" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_Scored]}" /></Border>
+                        <Border Grid.Column="4" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_ToGo]}" /></Border>
+                        <Border Grid.Column="5" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_Darts]}" /></Border>
+                        <Border Grid.Column="6" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_Scored]}" /></Border>
+                        <Border Grid.Column="7" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource HeadText}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Table_ToGo]}" /></Border>
+                    </Grid>
+                </StackPanel>
+
+                <ScrollViewer x:Name="ScoreScroll" VerticalScrollBarVisibility="Auto" Background="{DynamicResource TableBackgroundBrush}" ScrollChanged="OnScoreScrollChanged">
+                    <StackPanel>
+                        <!-- The row with the start scores belongs to the table: it scrolls away with the rows; only the heads stay. -->
+                        <Grid x:Name="StartRow">
+                            <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="{Binding SecondDartsWidth}" />
+                        <ColumnDefinition Width="{Binding ThirdScoredWidth}" />
+                        <ColumnDefinition Width="{Binding ThirdToGoWidth}" />
+                    </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource MiddleCell}" />
+                            <Border Grid.Column="1" Style="{StaticResource TableCell}"><TextBlock Style="{StaticResource CellText}" Text="{Binding StartScores[0], Mode=OneWay}" /></Border>
+                            <Border Grid.Column="2" Style="{StaticResource MiddleCell}" />
+                            <Border Grid.Column="3" Style="{StaticResource MiddleCell}" />
+                            <Border Grid.Column="4" Style="{StaticResource TableCell}"><TextBlock Style="{StaticResource CellText}" Text="{Binding StartScores[1], Mode=OneWay}" /></Border>
+                            <Border Grid.Column="5" Style="{StaticResource MiddleCell}" />
+                            <Border Grid.Column="6" Style="{StaticResource MiddleCell}" />
+                            <Border Grid.Column="7" Style="{StaticResource TableCell}"><TextBlock Style="{StaticResource CellText}" Text="{Binding StartThird, Mode=OneWay}" /></Border>
+                        </Grid>
+                        <ItemsControl x:Name="ScoreRows" ItemsSource="{Binding CompletedRows}" ItemTemplate="{StaticResource ScoreRowTemplate}" />
+                        <Grid x:Name="InputRow">
+                            <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="{Binding SecondDartsWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdScoredWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdToGoWidth}" />
+                </Grid.ColumnDefinitions>
+                            <ContentControl Grid.Column="0" Grid.ColumnSpan="8" Content="{Binding PendingRow}" ContentTemplate="{StaticResource ScoreRowTemplate}" />
+                            <TextBox x:Name="InputBox" views:ScoreInputFilter.IsEnabled="True" Grid.Column="{Binding InputColumn}" BorderThickness="3" Margin="0,0,0,1" TextAlignment="Center" VerticalContentAlignment="Center"
+                                     BorderBrush="{DynamicResource AccentBrush}"
+                                     Background="{DynamicResource InputCellBrush}" Foreground="#FF000000" CaretBrush="#FF0B2870"
+                                     FontSize="{Binding DataContext.TableFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEnterScores}"
+                                     ToolTip="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_Input]}">
+                                <TextBox.Style>
+                                    <Style TargetType="TextBox">
+                                        <Style.Triggers>
+                                            <!-- A score is being changed in its own cell; before the first dart the cells choose the starter. -->
+                                            <DataTrigger Binding="{Binding IsEditingCell}" Value="True">
+                                                <Setter Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsAwaitingStarter}" Value="True">
+                                                <Setter Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBox.Style>
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SubmitCommand}" />
+                                    <KeyBinding Key="Escape" Command="{Binding UndoCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            </Grid>
+            </DockPanel>
+        </DataTemplate>
+        <Style x:Key="ZoneBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style x:Key="FunctionKeyCap" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource MiddleColumnBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KeyCapBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+
+    </Window.Resources>
+    <Window.Style>
+        <Style TargetType="Window">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Fullscreen}" Value="True">
+                    <Setter Property="WindowStyle" Value="None" />
+                    <Setter Property="WindowState" Value="Maximized" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Style>
+
+    <DockPanel>
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Visibility="{Binding IsMenuVisible, Converter={StaticResource BoolToVisibility}}">
+            <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File]}">
+                <MenuItem x:Name="NewGameMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_NewGame]}" Command="{Binding NewGameCommand}" />
+                <Separator />
+                <MenuItem x:Name="HistoryMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_History]}" Command="{Binding OpenHistoryCommand}" />
+                <MenuItem x:Name="PlayerStatsMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_PlayerStats]}" Command="{Binding OpenPlayerStatsCommand}" />
+                <Separator />
+                <MenuItem x:Name="SendCsvMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_SendCsv]}" Command="{Binding SendCsvCommand}" />
+                <MenuItem x:Name="BackupMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_Backup]}" Command="{Binding CreateBackupCommand}" />
+                <MenuItem x:Name="RestoreMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_Restore]}" Command="{Binding RestoreBackupCommand}" />
+                <Separator />
+                <MenuItem x:Name="SettingsMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_Settings]}" Command="{Binding OpenSettingsCommand}" />
+                <Separator />
+                <MenuItem x:Name="ExitMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_File_Exit]}" Command="{Binding ExitCommand}" />
+            </MenuItem>
+            <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match]}">
+                <MenuItem x:Name="UndoMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_Undo]}" Command="{Binding Match.UndoCommand}" />
+                <MenuItem x:Name="RedoMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_Redo]}" Command="{Binding Match.RedoCommand}" />
+                <MenuItem x:Name="SummaryMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_Summary]}" Command="{Binding Match.ToggleSummaryCommand}" />
+                <MenuItem x:Name="BustMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_Bust]}" Command="{Binding Match.BustCommand}" />
+                <Separator />
+                <MenuItem x:Name="DiscardMatchMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_Discard]}" Command="{Binding DiscardMatchCommand}" />
+                <MenuItem x:Name="SaveCsvMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_SaveCsv]}" Command="{Binding Match.SaveCsvCommand}" />
+                <MenuItem x:Name="AbortComputerMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_StopComputer]}" Command="{Binding Match.RequestAbortComputerCommand}" />
+                <MenuItem x:Name="EndMatchMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Match_End]}" Command="{Binding Match.RequestEndMatchCommand}" />
+            </MenuItem>
+            <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View]}">
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Header]}" IsCheckable="True" IsChecked="{Binding ShowHeader}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Remaining]}" IsCheckable="True" IsChecked="{Binding ShowRemainingRow}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_LeftStats]}" IsCheckable="True" IsChecked="{Binding ShowLeftStatistics}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Table]}" IsCheckable="True" IsChecked="{Binding ShowScoreTable}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_RightStats]}" IsCheckable="True" IsChecked="{Binding ShowRightStatistics}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Footer]}" IsCheckable="True" IsChecked="{Binding ShowFooter}" />
+                <MenuItem x:Name="DebugStatusMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_DebugStatus]}" IsCheckable="True" IsChecked="{Binding ShowDebugStatus}" />
+                <MenuItem x:Name="CheckoutPathsMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_CheckoutPaths]}" IsCheckable="True" IsChecked="{Binding ShowCheckoutPaths}" />
+                <Separator />
+                <MenuItem x:Name="StatisticsMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Statistics]}" Command="{Binding OpenStatisticsCommand}" />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Fullscreen]}" IsCheckable="True" IsChecked="{Binding Fullscreen}" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_Theme]}">
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_System]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.System}" IsChecked="{Binding IsThemeSystem, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Light]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Light}" IsChecked="{Binding IsThemeLight, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Dark]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Dark}" IsChecked="{Binding IsThemeDark, Mode=OneWay}" />
+                </MenuItem>
+                <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_FontSize]}">
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[FontSize_Small]}" Command="{Binding SetFontSizeCommand}" CommandParameter="{x:Static storage:FontSizeStep.Small}" IsChecked="{Binding IsFontSmall, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[FontSize_Medium]}" Command="{Binding SetFontSizeCommand}" CommandParameter="{x:Static storage:FontSizeStep.Medium}" IsChecked="{Binding IsFontMedium, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[FontSize_Large]}" Command="{Binding SetFontSizeCommand}" CommandParameter="{x:Static storage:FontSizeStep.Large}" IsChecked="{Binding IsFontLarge, Mode=OneWay}" />
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+
+        <!-- Debug line (off by default) and hints button; independent of the key bar. -->
+        <Border x:Name="StatusZone" DockPanel.Dock="Bottom" Style="{StaticResource ZoneBorder}" Padding="8,2"
+                Background="{DynamicResource BarBackgroundBrush}"
+                Visibility="{Binding ShowStatusRow, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <ToggleButton x:Name="NoticesToggle" DockPanel.Dock="Right" Padding="8,2" IsChecked="{Binding ShowNotices}" Visibility="{Binding ShowNoticesButton, Converter={StaticResource BoolToVisibility}}"
+                              Content="{Binding NoticesButtonText}" />
+                <TextBlock x:Name="StatusLine" Text="{Binding StatusText}" VerticalAlignment="Center" Visibility="{Binding ShowStatusText, Converter={StaticResource BoolToVisibility}}" />
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="FooterZone" DockPanel.Dock="Bottom" Style="{StaticResource ZoneBorder}" Padding="0"
+                Background="{DynamicResource BarBackgroundBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="0,1,0,0"
+                Visibility="{Binding ShowFooter, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <!-- Optional logo at the far right of the key bar. -->
+                <Image x:Name="LogoImage" DockPanel.Dock="Right" Source="{Binding Logo}" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="36" Margin="8,2"
+                       VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"
+                       Visibility="{Binding ShowLogo, Converter={StaticResource BoolToVisibility}}" />
+                <ItemsControl x:Name="FunctionKeyBar" ItemsSource="{Binding FunctionKeys}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,1,6,1">
+                                <Border DockPanel.Dock="Left" Style="{StaticResource FunctionKeyCap}">
+                                    <TextBlock Text="{Binding Key}" VerticalAlignment="Center" Foreground="{DynamicResource RemainingTextBrush}"
+                                               FontSize="{Binding DataContext.FunctionKeyFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </Border>
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Margin="6,0,0,0" TextTrimming="CharacterEllipsis"
+                                           FontSize="{Binding DataContext.FunctionKeyFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="NoticesZone" DockPanel.Dock="Bottom" Style="{StaticResource ZoneBorder}" MaxHeight="220"
+                Visibility="{Binding ShowNotices, Converter={StaticResource BoolToVisibility}}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="NoticeList" ItemsSource="{Binding Sync.Notices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,6">
+                                <TextBlock FontWeight="Bold" TextWrapping="Wrap">
+                                    <Run Text="{Binding At, StringFormat='HH:mm', Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Code, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Text, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0" Visibility="{Binding NeedsFixtureDecision, Converter={StaticResource BoolToVisibility}}">
+                                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Notice_Fixture_Without]}" Padding="8,2" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.Sync.ResendWithoutFixtureCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Notice_Fixture_Discard]}" Padding="8,2"
+                                            Command="{Binding DataContext.Sync.StopSyncingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border x:Name="HeaderZone" Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}" Padding="24,4"
+                    BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1"
+                    Visibility="{Binding ShowHeader, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="LeftBlock" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock x:Name="LeftName" Text="{Binding LeftName, Mode=OneWay}" HorizontalAlignment="Left"
+                                   FontFamily="{DynamicResource NumberFont}"
+                                   FontWeight="Bold" FontSize="{Binding HeaderFontSize}" Foreground="{DynamicResource HeaderTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="LeftLegs" Text="{Binding LeftScoreLine, Mode=OneWay}" HorizontalAlignment="Left"
+                                   FontFamily="{DynamicResource NumberFont}" FontWeight="SemiBold" FontSize="{Binding CaptionFontSize}" Foreground="{DynamicResource AccentBrush}"
+                                   Visibility="{Binding ShowSideScores, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel x:Name="RightBlock" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Grid.Column" Value="2" />
+                                <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasThreePlayers}" Value="True">
+                                        <Setter Property="Grid.Column" Value="1" />
+                                        <Setter Property="HorizontalAlignment" Value="Center" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock x:Name="RightName" Text="{Binding RightName, Mode=OneWay}" HorizontalAlignment="Center"
+                                   FontFamily="{DynamicResource NumberFont}"
+                                   FontWeight="Bold" FontSize="{Binding HeaderFontSize}" Foreground="{DynamicResource HeaderTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="RightLegs" Text="{Binding RightScoreLine, Mode=OneWay}" HorizontalAlignment="Center"
+                                   FontFamily="{DynamicResource NumberFont}" FontWeight="SemiBold" FontSize="{Binding CaptionFontSize}" Foreground="{DynamicResource AccentBrush}"
+                                   Visibility="{Binding ShowSideScores, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel x:Name="ThirdBlock" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0"
+                                Visibility="{Binding HasThreePlayers, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock x:Name="ThirdName" Text="{Binding ThirdName, Mode=OneWay}" HorizontalAlignment="Right"
+                                   FontFamily="{DynamicResource NumberFont}"
+                                   FontWeight="Bold" FontSize="{Binding HeaderFontSize}" Foreground="{DynamicResource HeaderTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ThirdLegs" Text="{Binding ThirdScoreLine, Mode=OneWay}" HorizontalAlignment="Right"
+                                   FontFamily="{DynamicResource NumberFont}" FontWeight="SemiBold" FontSize="{Binding CaptionFontSize}" Foreground="{DynamicResource AccentBrush}"
+                                   Visibility="{Binding ShowSideScores, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel x:Name="HeaderScore" VerticalAlignment="Center"
+                                    Visibility="{Binding ShowHeaderScore, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock x:Name="ScoreText" Text="{Binding ScoreText, Mode=OneWay}" HorizontalAlignment="Center"
+                                       FontFamily="{DynamicResource NumberFont}" FontWeight="Bold" FontSize="{Binding HeaderScoreFontSize}" Foreground="{DynamicResource HeaderTextBrush}" />
+                            <TextBlock x:Name="SetLegsText" Text="{Binding SetLegsText, Mode=OneWay}" HorizontalAlignment="Center"
+                                       FontFamily="{DynamicResource NumberFont}" FontWeight="SemiBold" FontSize="{Binding CaptionFontSize}" Foreground="{DynamicResource AccentBrush}"
+                                       Visibility="{Binding HasSetLegs, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock x:Name="InfoText" Text="{Binding InfoText, Mode=OneWay}" HorizontalAlignment="Center"
+                                       FontSize="{Binding CaptionFontSize}" Foreground="{DynamicResource MutedTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="MiddleRow" Grid.Row="1" Margin="20,16,20,12" views:GridColumnsBehavior.Plan="{Binding Layout}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="20*" />
+                    <ColumnDefinition Width="60*" />
+                    <ColumnDefinition Width="20*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="LeftStatisticsZone" Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,10,0"
+                        Visibility="{Binding ShowLeftZone, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel DataContext="{Binding StatisticPanels[0]}">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FirstBadgeTemplate}" />
+                        <StackPanel x:Name="LeftTotals" Style="{StaticResource TotalsSection}">
+                            <TextBlock Style="{StaticResource SectionHeading}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Totals]}" />
+                            <ItemsControl x:Name="LeftStatistics" ItemsSource="{Binding Totals}" ItemTemplate="{StaticResource StatisticLineTemplate}" />
+                        </StackPanel>
+                        <StackPanel x:Name="LeftAverages" Style="{StaticResource AveragesSection}">
+                            <TextBlock Style="{StaticResource SectionHeading}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Averages]}" />
+                            <ItemsControl x:Name="LeftAverageList" ItemsSource="{Binding Averages}" ItemTemplate="{StaticResource StatisticLineTemplate}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border x:Name="ScoreTableZone" Grid.Row="1" Style="{StaticResource CardBorder}" Padding="0"
+                            Visibility="{Binding ShowScoreTable, Converter={StaticResource BoolToVisibility}}">
+                        <Grid views:RoundedClipBehavior.Radius="11">
+                            <TextBlock x:Name="NoMatchText" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Zone_NoMatch]}"
+                                       Visibility="{Binding HasNoMatch, Converter={StaticResource BoolToVisibility}}"
+                                       Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ContentControl x:Name="MatchContent" Content="{Binding Match}" Visibility="{Binding HasMatch, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Border x:Name="RightStatisticsZone" Grid.Column="2" Style="{StaticResource CardBorder}" Margin="10,0,0,0"
+                        Visibility="{Binding ShowRightZone, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel DataContext="{Binding StatisticPanels[1]}">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FirstBadgeTemplate}" />
+                        <StackPanel x:Name="RightTotals" Style="{StaticResource TotalsSection}">
+                            <TextBlock Style="{StaticResource SectionHeading}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Totals]}" />
+                            <ItemsControl x:Name="RightStatistics" ItemsSource="{Binding Totals}" ItemTemplate="{StaticResource StatisticLineTemplate}" />
+                        </StackPanel>
+                        <StackPanel x:Name="RightAverages" Style="{StaticResource AveragesSection}">
+                            <TextBlock Style="{StaticResource SectionHeading}" Text="{Binding Source={x:Static res:Strings.Texts}, Converter={StaticResource UpperCase}, Path=[Statistic_Averages]}" />
+                            <ItemsControl x:Name="RightAverageList" ItemsSource="{Binding Averages}" ItemTemplate="{StaticResource StatisticLineTemplate}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border x:Name="RemainingZone" Grid.Row="2" Background="{DynamicResource RemainingBackgroundBrush}" Padding="14,0,14,12"
+                    Visibility="{Binding ShowRemainingRow, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl x:Name="RemainingList" ItemsSource="{Binding RemainingCells}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="6,0" Padding="20,4" BorderThickness="4" CornerRadius="12" Background="{DynamicResource CardBrush}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsToThrow}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource ActiveBorderBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Top" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                                               Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_First]}"
+                                               FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsStarter}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                        <Border x:Name="ToThrowBadge" HorizontalAlignment="Left" CornerRadius="6" Padding="10,3" Background="{DynamicResource ActiveBorderBrush}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Hidden" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsToThrow}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_ToThrow]}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"
+                                                       FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                        </Border>
+                                        <TextBlock x:Name="ThrowerText" Text="{Binding Thrower}" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="{DynamicResource AccentBrush}"
+                                                   FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Thrower}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel x:Name="CheckoutPath" Margin="0,6,0,0">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Checkout}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding DataContext.ShowCheckoutPaths, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_Checkout]}" Foreground="{DynamicResource MutedTextBrush}"
+                                                       FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            <TextBlock Text="{Binding Checkout}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       FontSize="{Binding DataContext.CheckoutFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       Foreground="{DynamicResource RemainingTextBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontFamily="{DynamicResource NumberFont}"
+                                               FontSize="{Binding DataContext.RemainingFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               Foreground="{DynamicResource RemainingTextBrush}" />
+                                </Grid>
+                                <!-- Three players: their statistics as two small lines under the remaining score. -->
+                                <StackPanel x:Name="MiniStats" HorizontalAlignment="Center" Margin="0,2,0,2">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding MiniLine1}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DataContext.ShowMiniStats, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{Binding MiniLine1}" HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <TextBlock Text="{Binding MiniLine2}" HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="{Binding DataContext.CaptionFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

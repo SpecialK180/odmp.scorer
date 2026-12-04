@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\capabilities.defaults.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OdmpScore.Core\OdmpScore.Core.csproj" />
+    <ProjectReference Include="..\OdmpScore.Odmp\OdmpScore.Odmp.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

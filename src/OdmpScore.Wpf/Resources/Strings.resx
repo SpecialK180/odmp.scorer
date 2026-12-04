@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="App.UnexpectedError" xml:space="preserve"><value>An unexpected error occurred: {0}
+
+The match so far is saved and the program goes on. Details are in the log: {1}</value></data>
+  <data name="App.Title" xml:space="preserve"><value>OdmpScore</value></data>
+  <data name="Menu.View" xml:space="preserve"><value>_View</value></data>
+  <data name="Menu.View.Header" xml:space="preserve"><value>_Header</value></data>
+  <data name="Menu.View.Remaining" xml:space="preserve"><value>_Remaining-score row</value></data>
+  <data name="Menu.View.LeftStats" xml:space="preserve"><value>Statistics _left</value></data>
+  <data name="Menu.View.Table" xml:space="preserve"><value>_Score table</value></data>
+  <data name="Menu.View.RightStats" xml:space="preserve"><value>Statistics _right</value></data>
+  <data name="Menu.View.Footer" xml:space="preserve"><value>_Footer</value></data>
+  <data name="Menu.View.DebugStatus" xml:space="preserve"><value>_Debug status line</value></data>
+  <data name="Menu.View.CheckoutPaths" xml:space="preserve"><value>Show _checkout paths</value></data>
+  <data name="Match.ToThrow" xml:space="preserve"><value>To throw</value></data>
+  <data name="Match.Checkout" xml:space="preserve"><value>Checkout</value></data>
+  <data name="Menu.View.Fullscreen" xml:space="preserve"><value>_Full screen</value></data>
+  <data name="Menu.View.Theme" xml:space="preserve"><value>_Colour scheme</value></data>
+  <data name="Theme.System" xml:space="preserve"><value>Like Windows</value></data>
+  <data name="Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme.Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Menu.View.FontSize" xml:space="preserve"><value>_Text size</value></data>
+  <data name="FontSize.Small" xml:space="preserve"><value>Small</value></data>
+  <data name="FontSize.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="FontSize.Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Zone.Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Zone.ScoreTable" xml:space="preserve"><value>Score table</value></data>
+  <data name="Table.Scored" xml:space="preserve"><value>Scored</value></data>
+  <data name="Table.ToGo" xml:space="preserve"><value>To Go</value></data>
+  <data name="Match.First" xml:space="preserve"><value>First</value></data>
+  <data name="Hint.NothingToRedo" xml:space="preserve"><value>There is nothing to restore.</value></data>
+  <data name="Table.Darts" xml:space="preserve"><value>Darts</value></data>
+  <data name="Zone.NoMatch" xml:space="preserve"><value>No match started</value></data>
+  <data name="Player.Default" xml:space="preserve"><value>Player {0}</value></data>
+  <data name="Footer.Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Footer.NotConfigured" xml:space="preserve"><value>No receiver set up</value></data>
+  <data name="Menu.File" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu.File.Settings" xml:space="preserve"><value>_Settings …</value></data>
+  <data name="Menu.File.Exit" xml:space="preserve"><value>_Exit</value></data>
+  <data name="Rule.Straight" xml:space="preserve"><value>Straight</value></data>
+  <data name="Rule.Double" xml:space="preserve"><value>Double</value></data>
+  <data name="Rule.Master" xml:space="preserve"><value>Master</value></data>
+  <data name="Rule.Bull25" xml:space="preserve"><value>Bull 25/50</value></data>
+  <data name="Rule.Bull50" xml:space="preserve"><value>Bull 50/50</value></data>
+  <data name="Rule.BestOf" xml:space="preserve"><value>Best of</value></data>
+  <data name="Rule.FirstTo" xml:space="preserve"><value>First to</value></data>
+  <data name="Impossible.Warn" xml:space="preserve"><value>Warn</value></data>
+  <data name="Impossible.Block" xml:space="preserve"><value>Block</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings.Group.Connection" xml:space="preserve"><value>Receiver</value></data>
+  <data name="Settings.Address" xml:space="preserve"><value>Address (https://…)</value></data>
+  <data name="Settings.Token" xml:space="preserve"><value>Token</value></data>
+  <data name="Settings.TokenNew" xml:space="preserve"><value>A new token will be saved</value></data>
+  <data name="Settings.TokenSaved" xml:space="preserve"><value>Token saved (not shown)</value></data>
+  <data name="Settings.TokenNone" xml:space="preserve"><value>No token saved</value></data>
+  <data name="Settings.TokenHint" xml:space="preserve"><value>Leave empty to keep the saved token.</value></data>
+  <data name="Settings.Device" xml:space="preserve"><value>Device name (board)</value></data>
+  <data name="Settings.DeviceHint" xml:space="preserve"><value>Empty: computer name</value></data>
+  <data name="Settings.TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Settings.TimeZoneHint" xml:space="preserve"><value>Empty: time zone of this computer</value></data>
+  <data name="Settings.Test" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Settings.Group.Rules" xml:space="preserve"><value>Rules for new matches</value></data>
+  <data name="Settings.StartScore" xml:space="preserve"><value>Start score</value></data>
+  <data name="Settings.In" xml:space="preserve"><value>In</value></data>
+  <data name="Settings.Out" xml:space="preserve"><value>Out</value></data>
+  <data name="Settings.Bull" xml:space="preserve"><value>Bull</value></data>
+  <data name="Settings.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Settings.LegsToWin" xml:space="preserve"><value>Legs to win</value></data>
+  <data name="Settings.MaxLegs" xml:space="preserve"><value>Max. legs (empty: none)</value></data>
+  <data name="Settings.SetsToWin" xml:space="preserve"><value>Sets to win (empty: none)</value></data>
+  <data name="Settings.MaxRounds" xml:space="preserve"><value>Round limit (empty: none)</value></data>
+  <data name="Settings.ChangeStarter" xml:space="preserve"><value>Starter changes at a new set</value></data>
+  <data name="Settings.Group.Input" xml:space="preserve"><value>Input and computer</value></data>
+  <data name="Settings.Impossible" xml:space="preserve"><value>Impossible totals</value></data>
+  <data name="Settings.Pause" xml:space="preserve"><value>Computer throw pause (ms)</value></data>
+  <data name="Settings.Group.Storage" xml:space="preserve"><value>Saving</value></data>
+  <data name="Settings.History" xml:space="preserve"><value>Saved matches (0 = all)</value></data>
+  <data name="Settings.CsvAutoSave" xml:space="preserve"><value>Save CSV automatically</value></data>
+  <data name="Settings.CsvDirectory" xml:space="preserve"><value>CSV folder (empty: default)</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Settings.Error.Url" xml:space="preserve"><value>The address must start with https://.</value></data>
+  <data name="Settings.Error.Device" xml:space="preserve"><value>The device name has at most 40 characters and no control characters.</value></data>
+  <data name="Settings.Error.TimeZone" xml:space="preserve"><value>There is no such time zone.</value></data>
+  <data name="Settings.Error.Token" xml:space="preserve"><value>The token must not contain blanks, control or special characters.</value></data>
+  <data name="Settings.Error.Number" xml:space="preserve"><value>Please enter a whole number.</value></data>
+  <data name="Settings.Error.Rules" xml:space="preserve"><value>These rules do not fit together.</value></data>
+  <data name="Settings.Error.Pause" xml:space="preserve"><value>The pause must be between 0 and {0} ms.</value></data>
+  <data name="Settings.Error.History" xml:space="preserve"><value>The number must not be negative.</value></data>
+  <data name="Settings.Error.CsvDirectory" xml:space="preserve"><value>This folder is not valid.</value></data>
+  <data name="Settings.SharedStatsDirectory" xml:space="preserve"><value>Shared statistics folder (empty: this board only)</value></data>
+  <data name="Settings.SharedStatsDirectory.Hint" xml:space="preserve"><value>Every board copies its finished matches into a folder of its own (named like the device) in this folder and reads the others, so the player statistics cover all boards. Use a share or a synchronised folder; the board name must differ per board.</value></data>
+  <data name="Settings.Error.SharedStatsDirectory" xml:space="preserve"><value>Enter a full path of a folder, for example \\server\darts or D:\Darts.</value></data>
+  <data name="Settings.Status.Invalid" xml:space="preserve"><value>Please correct the marked entries.</value></data>
+  <data name="Settings.Status.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Settings.Status.NewerFile" xml:space="preserve"><value>The settings file is from a newer version and will not be overwritten.</value></data>
+  <data name="Settings.Status.SaveFailed" xml:space="preserve"><value>Cannot save: {0}</value></data>
+  <data name="Settings.Status.TokenFailed" xml:space="preserve"><value>The token could not be saved.</value></data>
+  <data name="Settings.Test.Running" xml:space="preserve"><value>Checking the connection …</value></data>
+  <data name="Settings.Test.Ok" xml:space="preserve"><value>Connection fine (protocol {0}, {1} detail levels).</value></data>
+  <data name="Settings.Test.NoAddress" xml:space="preserve"><value>Please enter an address.</value></data>
+  <data name="Settings.Test.InvalidAddress" xml:space="preserve"><value>The address is not valid (https only).</value></data>
+  <data name="Settings.Test.NoToken" xml:space="preserve"><value>Please enter a token.</value></data>
+  <data name="Settings.Test.Unreachable" xml:space="preserve"><value>No answer: check address, network or timeout.</value></data>
+  <data name="Settings.Test.Unauthorized" xml:space="preserve"><value>The receiver rejects the token.</value></data>
+  <data name="Settings.Test.NotAReceiver" xml:space="preserve"><value>The address answers, but not like an ODMP receiver.</value></data>
+  <data name="Settings.Test.UnsupportedProtocol" xml:space="preserve"><value>The receiver does not speak ODMP version 1 ({0}).</value></data>
+  <data name="Menu.File.NewGame" xml:space="preserve"><value>_New match …</value></data>
+  <data name="NewGame.Title" xml:space="preserve"><value>New match</value></data>
+  <data name="NewGame.ComputerName" xml:space="preserve"><value>COM Level {0}</value></data>
+  <data name="NewGame.CapabilitiesUnknown" xml:space="preserve"><value>Capabilities unknown: the delivered defaults apply.</value></data>
+  <data name="NewGame.Fixture" xml:space="preserve"><value>Schedule entry (fixture)</value></data>
+  <data name="NewGame.FixtureNone" xml:space="preserve"><value>– none –</value></data>
+  <data name="NewGame.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="NewGame.PlayerCount" xml:space="preserve"><value>Number of players</value></data>
+  <data name="NewGame.Human" xml:space="preserve"><value>Human</value></data>
+  <data name="NewGame.Computer" xml:space="preserve"><value>Computer</value></data>
+  <data name="NewGame.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="NewGame.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NewGame.Handicap" xml:space="preserve"><value>Handicap (start score)</value></data>
+  <data name="NewGame.Start" xml:space="preserve"><value>Start match</value></data>
+  <data name="NewGame.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="NewGame.PlayersFailed" xml:space="preserve"><value>The names could not be read from the receiver.</value></data>
+  <data name="NewGame.CreatePlayer" xml:space="preserve"><value>Create</value></data>
+  <data name="NewGame.PlayerCreated" xml:space="preserve"><value>Player "{0}" was created at the receiver.</value></data>
+  <data name="NewGame.PlayerExisting" xml:space="preserve"><value>The receiver already has player "{0}"; it is used.</value></data>
+  <data name="NewGame.PlayerConflict" xml:space="preserve"><value>The name "{0}" is already taken at the receiver ({1}). Please pick the existing name or change the name.</value></data>
+  <data name="NewGame.PlayerCreateFailed" xml:space="preserve"><value>Player "{0}" could not be created: {1}</value></data>
+  <data name="NewGame.PlayerNoAnswer" xml:space="preserve"><value>The receiver did not answer. Please try again later.</value></data>
+  <data name="NewGame.Error.PlayerUnknown" xml:space="preserve"><value>"{0}" is not known to the receiver. Please create the player.</value></data>
+  <data name="NewGame.FixturesFailed" xml:space="preserve"><value>The fixtures could not be read from the receiver.</value></data>
+  <data name="NewGame.FixtureNotPlayable" xml:space="preserve"><value>This fixture cannot be played: {0}</value></data>
+  <data name="NewGame.Error.StartScore" xml:space="preserve"><value>The start score must be a whole number.</value></data>
+  <data name="NewGame.Error.LegsToWin" xml:space="preserve"><value>The number of legs must be a whole number.</value></data>
+  <data name="NewGame.Error.MaxLegs" xml:space="preserve"><value>Max. legs must be a whole number or empty.</value></data>
+  <data name="NewGame.Error.SetsToWin" xml:space="preserve"><value>Sets to win must be a whole number or empty.</value></data>
+  <data name="NewGame.Error.MaxRounds" xml:space="preserve"><value>The round limit must be a whole number or empty.</value></data>
+  <data name="NewGame.Error.Handicap" xml:space="preserve"><value>The handicap of player {0} must be a whole number.</value></data>
+  <data name="NewGame.Error.Player" xml:space="preserve"><value>Player {0}: {1}</value></data>
+  <data name="NewGame.Error.Duplicate" xml:space="preserve"><value>“{0}” takes part twice.</value></data>
+  <data name="NewGame.Error.DuplicateGeneric" xml:space="preserve"><value>Two sides have the same player.</value></data>
+  <data name="NewGame.Error.Capability" xml:space="preserve"><value>The receiver does not accept this: {0}</value></data>
+  <data name="NewGame.Error.PlayersPerSide" xml:space="preserve"><value>The receiver requires more than one player per side; this scorer cannot do that.</value></data>
+  <data name="Hint.Empty" xml:space="preserve"><value>Please enter a visit.</value></data>
+  <data name="Hint.InvalidSector" xml:space="preserve"><value>“{0}” is not a valid field.</value></data>
+  <data name="Hint.InvalidSyntax" xml:space="preserve"><value>“{0}” cannot be read (example: 60 or T20+D10+5).</value></data>
+  <data name="Hint.TooManyTerms" xml:space="preserve"><value>At most three darts per visit.</value></data>
+  <data name="Hint.TooHigh" xml:space="preserve"><value>A visit has at most 180 points.</value></data>
+  <data name="Hint.ExceedsRemaining" xml:space="preserve"><value>The total is higher than the remaining score. Use the bust key.</value></data>
+  <data name="Hint.LeavesOne" xml:space="preserve"><value>With double out a remaining score of 1 cannot be played. Use the bust key.</value></data>
+  <data name="Hint.NotFinishable" xml:space="preserve"><value>No checkout is possible with this total. Use the bust key.</value></data>
+  <data name="Hint.ImpossibleScore" xml:space="preserve"><value>This total is not possible with three darts.</value></data>
+  <data name="Hint.RoundLimit" xml:space="preserve"><value>Round limit reached: name the winner of the leg first.</value></data>
+  <data name="Hint.NotRunning" xml:space="preserve"><value>The match is not running: choose the starter first.</value></data>
+  <data name="Hint.PendingCheckout" xml:space="preserve"><value>Please state the number of darts of the checkout first.</value></data>
+  <data name="Hint.NothingToUndo" xml:space="preserve"><value>There is nothing to take back.</value></data>
+  <data name="Hint.CheckoutDarts" xml:space="preserve"><value>This number of darts is not possible for the checkout.</value></data>
+  <data name="Cell.Bust" xml:space="preserve"><value>Bust</value></data>
+  <data name="Match.Starter" xml:space="preserve"><value>Starter</value></data>
+  <data name="Match.CheckoutDarts" xml:space="preserve"><value>With how many darts?</value></data>
+  <data name="Match.Remaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="Match.Leg" xml:space="preserve"><value>Leg {0}</value></data>
+  <data name="Match.Input" xml:space="preserve"><value>Visit (Enter), Esc = back</value></data>
+  <data name="Menu.View.Statistics" xml:space="preserve"><value>_Statistics figures …</value></data>
+  <data name="Statistics.Title" xml:space="preserve"><value>Statistics figures</value></data>
+  <data name="Statistics.All" xml:space="preserve"><value>All</value></data>
+  <data name="Statistics.None" xml:space="preserve"><value>None</value></data>
+  <data name="Match.LegsInSet" xml:space="preserve"><value>Legs {0}</value></data>
+  <data name="Settings.Group.Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Settings.AutoUpdate" xml:space="preserve"><value>Look for updates and install them automatically</value></data>
+  <data name="Settings.AutoUpdate.Hint" xml:space="preserve"><value>Applies after the next start. An update is downloaded in the background and installed when the program ends. Unchecked, the installed version stays until you replace it yourself.</value></data>
+  <data name="Settings.Group.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language of the interface</value></data>
+  <data name="Settings.Language.Auto" xml:space="preserve"><value>Like Windows</value></data>
+  <data name="Settings.Language.Hint" xml:space="preserve"><value>Applies after the next start. More languages: put files “xx.json” in the folder {0} (template: languages\de.json next to the program).</value></data>
+  <data name="Settings.Logo.Hint" xml:space="preserve"><value>Logo: put the file “logo.png” in the folder {0} (at most 1 MB, 2048 × 2048 pixels). Applies after the next start.</value></data>
+  <data name="Stat.Average" xml:space="preserve"><value>Match Avg</value></data>
+  <data name="Stat.LegAverage" xml:space="preserve"><value>Leg Avg</value></data>
+  <data name="Stat.First9" xml:space="preserve"><value>First 9</value></data>
+  <data name="Stat.PointsPerDart" xml:space="preserve"><value>Avg dart</value></data>
+  <data name="Stat.Tons" xml:space="preserve"><value>Tons</value></data>
+  <data name="Stat.Tons100" xml:space="preserve"><value>100+</value></data>
+  <data name="Stat.Tons140" xml:space="preserve"><value>140+</value></data>
+  <data name="Stat.Tons180" xml:space="preserve"><value>180's</value></data>
+  <data name="Stat.HighVisit" xml:space="preserve"><value>Highscore</value></data>
+  <data name="Stat.HighFinish" xml:space="preserve"><value>High Out</value></data>
+  <data name="Stat.Checkouts" xml:space="preserve"><value>Checkouts</value></data>
+  <data name="Stat.WinningAverage" xml:space="preserve"><value>Win Avg</value></data>
+  <data name="Stat.BestLeg" xml:space="preserve"><value>Best</value></data>
+  <data name="Stat.WorstLeg" xml:space="preserve"><value>Worst</value></data>
+  <data name="Stat.DartsPerLeg" xml:space="preserve"><value>Darts/Leg</value></data>
+  <data name="Stat.LegsWon" xml:space="preserve"><value>Legs</value></data>
+  <data name="Stat.SetsWon" xml:space="preserve"><value>Sets</value></data>
+  <data name="Stat.Keep" xml:space="preserve"><value>Keep</value></data>
+  <data name="Stat.Break" xml:space="preserve"><value>Break</value></data>
+  <data name="Zone.StatisticsFor" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Statistic.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Statistic.Averages" xml:space="preserve"><value>Averages</value></data>
+  <data name="Header.ToThrow" xml:space="preserve"><value>To throw</value></data>
+  <data name="Decision.Starter" xml:space="preserve"><value>Who throws first?</value></data>
+  <data name="Decision.Checkout" xml:space="preserve"><value>With how many darts?</value></data>
+  <data name="Decision.Dart" xml:space="preserve"><value>{0} dart</value></data>
+  <data name="Decision.Darts" xml:space="preserve"><value>{0} darts</value></data>
+  <data name="Decision.RoundLimit" xml:space="preserve"><value>Who won the leg?</value></data>
+  <data name="Decision.NoWinner" xml:space="preserve"><value>No winner</value></data>
+  <data name="Decision.EndMatch" xml:space="preserve"><value>End match</value></data>
+  <data name="Decision.WonBy" xml:space="preserve"><value>Won by {0}</value></data>
+  <data name="Decision.LegShot" xml:space="preserve"><value>Game Shot {0} - {1} - {2}</value></data>
+  <data name="Decision.LegShotOk" xml:space="preserve"><value>OK (next leg)</value></data>
+  <data name="Decision.LegShotOkEnd" xml:space="preserve"><value>OK (end of match)</value></data>
+  <data name="Decision.LegShotBack" xml:space="preserve"><value>Cancel (back)</value></data>
+  <data name="Decision.Drawn" xml:space="preserve"><value>Drawn</value></data>
+  <data name="Decision.Abandoned" xml:space="preserve"><value>Abandoned</value></data>
+  <data name="Menu.Match" xml:space="preserve"><value>_Match</value></data>
+  <data name="Menu.Match.End" xml:space="preserve"><value>_End match …</value></data>
+  <data name="Sync.NotConfiguredPending" xml:space="preserve"><value>No receiver set up – {0} message(s) waiting</value></data>
+  <data name="Sync.StoppedToken" xml:space="preserve"><value>Not sending – check the token</value></data>
+  <data name="Sync.StoppedSetup" xml:space="preserve"><value>Not sending – check the settings</value></data>
+  <data name="Sync.Offline" xml:space="preserve"><value>Offline – {0} waiting, next try under way</value></data>
+  <data name="Sync.PendingOne" xml:space="preserve"><value>1 message waiting</value></data>
+  <data name="Sync.Pending" xml:space="preserve"><value>{0} messages waiting</value></data>
+  <data name="Sync.Online" xml:space="preserve"><value>Online – last transferred {0}</value></data>
+  <data name="Sync.OnlineNone" xml:space="preserve"><value>Online – nothing to transfer</value></data>
+  <data name="Notice.Decide" xml:space="preserve"><value>please decide</value></data>
+  <data name="Notice.Diagnostic" xml:space="preserve"><value>Internal check error (not sent)</value></data>
+  <data name="Notice.Unauthorized" xml:space="preserve"><value>Token rejected</value></data>
+  <data name="Notice.Forbidden" xml:space="preserve"><value>Token is not allowed to do this</value></data>
+  <data name="Notice.Unsupported" xml:space="preserve"><value>Receiver does not accept this</value></data>
+  <data name="Notice.TooLarge" xml:space="preserve"><value>Message too large</value></data>
+  <data name="Notice.Invalid" xml:space="preserve"><value>Message rejected by the receiver as invalid</value></data>
+  <data name="Notice.TooOld" xml:space="preserve"><value>Match too old for the receiver</value></data>
+  <data name="Notice.UnknownFixture" xml:space="preserve"><value>Fixture unknown</value></data>
+  <data name="Notice.FixtureTaken" xml:space="preserve"><value>Fixture already taken</value></data>
+  <data name="Notice.SetupFault" xml:space="preserve"><value>Receiver not usable</value></data>
+  <data name="Notice.RevisionExhausted" xml:space="preserve"><value>No revision left</value></data>
+  <data name="Notice.Other" xml:space="preserve"><value>Note from the receiver ({0})</value></data>
+  <data name="Notice.SettingsCorrupt" xml:space="preserve"><value>Settings file damaged: defaults are used (the file was set aside)</value></data>
+  <data name="Notice.SettingsNewer" xml:space="preserve"><value>Settings file from a newer version: it will not be overwritten</value></data>
+  <data name="Notice.SettingsProblem" xml:space="preserve"><value>Setting corrected or to be checked</value></data>
+  <data name="Notice.TokenUnreadable" xml:space="preserve"><value>Token file not readable: please enter the token again</value></data>
+  <data name="Notice.DefaultsProblem" xml:space="preserve"><value>File with default capabilities not used</value></data>
+  <data name="Notice.OutboxFile" xml:space="preserve"><value>Queue file not used</value></data>
+  <data name="Notice.Fixture.Without" xml:space="preserve"><value>Send without fixture</value></data>
+  <data name="Notice.Fixture.Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Notice.Button" xml:space="preserve"><value>Notes ({0})</value></data>
+  <data name="Notice.Header" xml:space="preserve"><value>Notes</value></data>
+  <data name="Notice.Clear" xml:space="preserve"><value>Clear list</value></data>
+  <data name="Resume.Title" xml:space="preserve"><value>Match in progress found</value></data>
+  <data name="Resume.Question" xml:space="preserve"><value>There is a match that was not finished. Resume or discard it?</value></data>
+  <data name="Resume.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Resume.Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Resume.Summary" xml:space="preserve"><value>{0} – leg {1}, score {2}, started {3}</value></data>
+  <data name="Resume.SummarySetup" xml:space="preserve"><value>{0} – not started yet, created {1}</value></data>
+  <data name="Resume.SummaryFinished" xml:space="preserve"><value>{0} – finished, score {1}, started {2}</value></data>
+  <data name="Resume.Corrupt" xml:space="preserve"><value>The file of the running match was damaged and has been set aside: {0}</value></data>
+  <data name="Resume.Newer" xml:space="preserve"><value>The file of the running match is from a newer version and is left untouched.</value></data>
+  <data name="Menu.Match.Discard" xml:space="preserve"><value>_Discard match …</value></data>
+  <data name="Discard.Confirm" xml:space="preserve"><value>Discard the match? If anything was sent to the receiver already, it is deleted there.</value></data>
+  <data name="Menu.Match.Undo" xml:space="preserve"><value>_Undo (Esc)</value></data>
+  <data name="Menu.Match.Redo" xml:space="preserve"><value>_Redo (Ctrl+Y)</value></data>
+  <data name="Menu.Match.Bust" xml:space="preserve"><value>_Bust</value></data>
+  <data name="Hint.RestInDarts" xml:space="preserve"><value>The remaining score cannot be checked out with {0} dart(s).</value></data>
+  <data name="Shortcut.Action.ScoreValue" xml:space="preserve"><value>Enter score</value></data>
+  <data name="Shortcut.Action.RemainingIn1Dart" xml:space="preserve"><value>1st dart</value></data>
+  <data name="Shortcut.Action.RemainingIn2Darts" xml:space="preserve"><value>2nd dart</value></data>
+  <data name="Shortcut.Action.RemainingIn3Darts" xml:space="preserve"><value>3rd dart</value></data>
+  <data name="Shortcut.Action.Bust" xml:space="preserve"><value>Bust</value></data>
+  <data name="Shortcut.Action.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Shortcut.Action.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Shortcut.Action.NewGame" xml:space="preserve"><value>New match</value></data>
+  <data name="Shortcut.Action.Options" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shortcut.Action.TogglePanels" xml:space="preserve"><value>Statistics on/off</value></data>
+  <data name="Shortcut.Action.CycleFontSize" xml:space="preserve"><value>Change text size</value></data>
+  <data name="Shortcut.Action.ToggleFullscreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Shortcut.Action.ChooseStarter" xml:space="preserve"><value>Choose starter</value></data>
+  <data name="Shortcut.Action.PreviousLeg" xml:space="preserve"><value>Previous leg</value></data>
+  <data name="Shortcut.Action.CursorUp" xml:space="preserve"><value>Cursor up</value></data>
+  <data name="Shortcut.Action.CursorDown" xml:space="preserve"><value>Cursor down</value></data>
+  <data name="Shortcut.Action.CursorLeft" xml:space="preserve"><value>Cursor left</value></data>
+  <data name="Shortcut.Action.CursorRight" xml:space="preserve"><value>Cursor right</value></data>
+  <data name="Shortcut.Action.LeftScore" xml:space="preserve"><value>Left Score</value></data>
+  <data name="Hint.LeftScoreOn" xml:space="preserve"><value>Left Score input active.</value></data>
+  <data name="Hint.StarterLocked" xml:space="preserve"><value>The starter cannot be changed after the first throw.</value></data>
+  <data name="Shortcut.Action.ExportCsv" xml:space="preserve"><value>Save CSV</value></data>
+  <data name="Settings.Tab.General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings.Tab.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Shortcuts.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Shortcuts.Key" xml:space="preserve"><value>Key (e.g. Ctrl+F5)</value></data>
+  <data name="Shortcuts.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Shortcuts.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Shortcuts.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Shortcuts.Reset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Shortcuts.Error.Key" xml:space="preserve"><value>This key cannot be assigned.</value></data>
+  <data name="Shortcuts.Error.Value" xml:space="preserve"><value>A score value needs a number from 0 to 180.</value></data>
+  <data name="Shortcuts.Error.OnlyScore" xml:space="preserve"><value>Only “Enter score” has a value.</value></data>
+  <data name="Shortcuts.Error.Conflict" xml:space="preserve"><value>“{0}” is assigned more than once: {1}</value></data>
+  <data name="Decision.AbortComputer" xml:space="preserve"><value>Stop the computer?</value></data>
+  <data name="Decision.ComputerStop" xml:space="preserve"><value>Stop (enter the visit yourself)</value></data>
+  <data name="Decision.ComputerGo" xml:space="preserve"><value>Keep throwing</value></data>
+  <data name="Menu.Match.StopComputer" xml:space="preserve"><value>Stop the _computer …</value></data>
+  <data name="Hint.CsvSaved" xml:space="preserve"><value>CSV saved: {0}</value></data>
+  <data name="Hint.CsvFailed" xml:space="preserve"><value>The CSV file could not be saved: {0}</value></data>
+  <data name="Menu.Match.SaveCsv" xml:space="preserve"><value>Save _CSV now</value></data>
+  <data name="Menu.File.SendCsv" xml:space="preserve"><value>Send match from _CSV …</value></data>
+  <data name="Csv.Send.Queued" xml:space="preserve"><value>The match “{0}” from the CSV file is being sent.</value></data>
+  <data name="Csv.Send.Running" xml:space="preserve"><value>This match is running right now; it is sent anyway.</value></data>
+  <data name="Csv.Send.Failed" xml:space="preserve"><value>The CSV file cannot be sent: {0}</value></data>
+  <data name="Csv.Send.Io" xml:space="preserve"><value>The file cannot be read.</value></data>
+  <data name="Csv.Send.TooLarge" xml:space="preserve"><value>The file is too large.</value></data>
+  <data name="Csv.Send.Invalid" xml:space="preserve"><value>The file is not a valid match file ({0}).</value></data>
+  <data name="Csv.Send.Filter" xml:space="preserve"><value>CSV files (*.csv)|*.csv|All files (*.*)|*.*</value></data>
+  <data name="Summary.Leg" xml:space="preserve"><value>Leg</value></data>
+  <data name="Summary.LegTitle" xml:space="preserve"><value>Leg {0}</value></data>
+  <data name="Summary.LegSet" xml:space="preserve"><value>Set {0} · Leg {1}</value></data>
+  <data name="Summary.Legs" xml:space="preserve"><value>All legs (click shows the leg in the table)</value></data>
+  <data name="Summary.Winner" xml:space="preserve"><value>Winner</value></data>
+  <data name="Summary.Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Summary.DartsOf" xml:space="preserve"><value>Darts ({0})</value></data>
+  <data name="Summary.RoundLimit" xml:space="preserve"><value>Round limit</value></data>
+  <data name="Summary.Abandoned" xml:space="preserve"><value>Abandoned</value></data>
+  <data name="Summary.ShowSummary" xml:space="preserve"><value>Show summary</value></data>
+  <data name="Menu.Match.Summary" xml:space="preserve"><value>_Summary on/off</value></data>
+  <data name="Match.SideLegs" xml:space="preserve"><value>Legs {0}</value></data>
+  <data name="Match.SideSetsLegs" xml:space="preserve"><value>Sets {0} · Legs {1}</value></data>
+  <data name="Match.MiniLine1" xml:space="preserve"><value>Avg: {0} · F9: {1}</value></data>
+  <data name="Match.MiniLine2" xml:space="preserve"><value>Best Leg {0} · High Out {1}</value></data>
+  <data name="NewGame.Doubles" xml:space="preserve"><value>Doubles</value></data>
+  <data name="NewGame.Singles" xml:space="preserve"><value>Singles</value></data>
+  <data name="NewGame.TeamCount" xml:space="preserve"><value>Number of teams</value></data>
+  <data name="NewGame.Team" xml:space="preserve"><value>Team</value></data>
+  <data name="NewGame.Player1" xml:space="preserve"><value>Player 1</value></data>
+  <data name="NewGame.Player2" xml:space="preserve"><value>Player 2</value></data>
+  <data name="NewGame.RecordThrowers" xml:space="preserve"><value>Choose each team's first thrower at the start of every leg (scores per player)</value></data>
+  <data name="Decision.Throwers" xml:space="preserve"><value>Who throws first for {0}?</value></data>
+  <data name="Match.Thrower" xml:space="preserve"><value>Throwing: {0}</value></data>
+  <data name="Hint.ThrowersPending" xml:space="preserve"><value>Choose who throws first in each team.</value></data>
+  <data name="NewGame.Error.TeamSame" xml:space="preserve"><value>A team needs two different players.</value></data>
+  <data name="Summary.Players" xml:space="preserve"><value>Statistics per player</value></data>
+  <data name="Menu.File.History" xml:space="preserve"><value>Match _history …</value></data>
+  <data name="History.Title" xml:space="preserve"><value>Match history</value></data>
+  <data name="History.Matches" xml:space="preserve"><value>Matches played</value></data>
+  <data name="History.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>No finished matches saved yet.</value></data>
+  <data name="History.Legs" xml:space="preserve"><value>Legs of the match (click shows the visits)</value></data>
+  <data name="History.Skipped" xml:space="preserve"><value>{0} file(s) of the history could not be read.</value></data>
+  <data name="History.Unreadable" xml:space="preserve"><value>The match could not be read: {0}</value></data>
+  <data name="History.FinishOf" xml:space="preserve"><value>Checkout {0}</value></data>
+  <data name="History.Rest" xml:space="preserve"><value>Left {0}</value></data>
+  <data name="Settings.Language.Changed" xml:space="preserve"><value>The new language applies after the program is restarted.</value></data>
+  <data name="Settings.Restart.Message" xml:space="preserve"><value>The changes to the language or updates apply after the next start of the program.</value></data>
+  <data name="Settings.UpdateUrl" xml:space="preserve"><value>Update address</value></data>
+  <data name="Settings.UpdateUrl.Hint" xml:space="preserve"><value>Where the program gets new versions: an https address or a full folder path (a network share works too). Empty: no updates. Applies after the next start.</value></data>
+  <data name="Settings.UpdateChannel" xml:space="preserve"><value>Update channel</value></data>
+  <data name="Settings.UpdateChannel.Hint" xml:space="preserve"><value>Empty: the standard channel. A test board can enter e.g. “beta” and then gets new versions first.</value></data>
+  <data name="Settings.Error.UpdateUrl" xml:space="preserve"><value>The update address must start with https:// or be a full folder path.</value></data>
+  <data name="Settings.Error.UpdateChannel" xml:space="preserve"><value>The channel may only contain letters, digits, hyphen, underscore and dot (at most 40 characters).</value></data>
+  <data name="Settings.Update.NotInstalled" xml:space="preserve"><value>This program does not run from an installation made by the setup, so it does not look for updates.</value></data>
+  <data name="Menu.File.Backup" xml:space="preserve"><value>Create _backup …</value></data>
+  <data name="Menu.File.Restore" xml:space="preserve"><value>_Restore backup …</value></data>
+  <data name="Menu.File.PlayerStats" xml:space="preserve"><value>Player _statistics …</value></data>
+  <data name="Backup.Filter" xml:space="preserve"><value>Backup (*.zip)|*.zip</value></data>
+  <data name="Backup.Created" xml:space="preserve"><value>Backup saved: {0}&#10;Settings: {1}, matches of the history: {2}, logo and language files: {3}.&#10;The token is not included and has to be entered again on the new computer.</value></data>
+  <data name="Backup.Restored" xml:space="preserve"><value>Backup restored.&#10;Settings: {0}, matches of the history: {1} (already there: {2}), logo and language files: {3}.&#10;Settings, logo and languages apply after the next start. The token has to be entered again.</value></data>
+  <data name="Backup.Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="Backup.No" xml:space="preserve"><value>no</value></data>
+  <data name="Backup.Restore.Confirm" xml:space="preserve"><value>Restore a backup? The settings are replaced (the previous ones stay as settings.json.before-restore), matches are added to the history.</value></data>
+  <data name="Backup.Failed" xml:space="preserve"><value>The backup failed: {0}</value></data>
+  <data name="Backup.Error.NotABackup" xml:space="preserve"><value>The file is not a backup of this program.</value></data>
+  <data name="Backup.Error.Newer" xml:space="preserve"><value>The backup was made by a newer version of the program.</value></data>
+  <data name="Backup.Error.TooLarge" xml:space="preserve"><value>The backup is too large.</value></data>
+  <data name="Backup.Error.SettingsInvalid" xml:space="preserve"><value>The settings in the backup cannot be read.</value></data>
+  <data name="PlayerStats.Title" xml:space="preserve"><value>Player statistics</value></data>
+  <data name="PlayerStats.Period" xml:space="preserve"><value>Period</value></data>
+  <data name="PlayerStats.Board" xml:space="preserve"><value>Board</value></data>
+  <data name="PlayerStats.Board.All" xml:space="preserve"><value>All boards</value></data>
+  <data name="PlayerStats.SharedUnreachable" xml:space="preserve"><value>The shared statistics folder cannot be reached; only the matches of this board are shown.</value></data>
+  <data name="PlayerStats.SharedNameTaken" xml:space="preserve"><value>The folder "{0}" in the shared statistics folder belongs to another board with the same device name. This board's matches are not copied there until it gets a device name of its own (Settings).</value></data>
+  <data name="PlayerStats.SharedWriteFailed" xml:space="preserve"><value>This board's matches could not be copied to the shared statistics folder: {0}</value></data>
+  <data name="PlayerStats.Loading" xml:space="preserve"><value>Reading matches…</value></data>
+  <data name="PlayerStats.Period.All" xml:space="preserve"><value>All matches</value></data>
+  <data name="PlayerStats.Period.Days30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="PlayerStats.Period.Days365" xml:space="preserve"><value>Last 12 months</value></data>
+  <data name="PlayerStats.Empty" xml:space="preserve"><value>There are no finished matches in the history for the chosen period.</value></data>
+  <data name="PlayerStats.Hint" xml:space="preserve"><value>From the finished matches of the history, per player (by name). Computer opponents and abandoned matches do not count; for doubles without recorded throwers the throwing figures are missing. Best and worst leg and darts per leg only for 501 singles. Names in the filters: one name, several separated by commas, or * as a wildcard. Click a column head to sort; double-click a row to see its matches.</value></data>
+  <data name="PlayerStats.Summary" xml:space="preserve"><value>{0} players from {1} matches</value></data>
+  <data name="PlayerStats.Col.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="PlayerStats.Col.Matches" xml:space="preserve"><value>Matches</value></data>
+  <data name="PlayerStats.Col.Wins" xml:space="preserve"><value>Wins</value></data>
+  <data name="PlayerStats.Col.Draws" xml:space="preserve"><value>Draws</value></data>
+  <data name="PlayerStats.Col.Losses" xml:space="preserve"><value>Losses</value></data>
+  <data name="PlayerStats.Col.WinPercent" xml:space="preserve"><value>Win %</value></data>
+  <data name="PlayerStats.Col.Legs" xml:space="preserve"><value>Legs</value></data>
+  <data name="PlayerStats.Col.LegPercent" xml:space="preserve"><value>Leg %</value></data>
+  <data name="PlayerStats.Col.Average" xml:space="preserve"><value>Average</value></data>
+  <data name="PlayerStats.Col.First9" xml:space="preserve"><value>First 9</value></data>
+  <data name="PlayerStats.Col.Tons" xml:space="preserve"><value>100+</value></data>
+  <data name="PlayerStats.Col.Tons140" xml:space="preserve"><value>140+</value></data>
+  <data name="PlayerStats.Col.Tons180" xml:space="preserve"><value>180</value></data>
+  <data name="PlayerStats.Col.HighVisit" xml:space="preserve"><value>High visit</value></data>
+  <data name="PlayerStats.Col.Checkouts" xml:space="preserve"><value>Checkouts</value></data>
+  <data name="PlayerStats.Col.HighFinish" xml:space="preserve"><value>High out</value></data>
+  <data name="PlayerStats.Col.BestLeg" xml:space="preserve"><value>Best leg</value></data>
+  <data name="PlayerStats.Col.Last" xml:space="preserve"><value>Last</value></data>
+  <data name="PlayerStats.Group" xml:space="preserve"><value>Group by</value></data>
+  <data name="PlayerStats.Group.None" xml:space="preserve"><value>No grouping</value></data>
+  <data name="PlayerStats.Group.Year" xml:space="preserve"><value>Year</value></data>
+  <data name="PlayerStats.Group.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="PlayerStats.Group.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="PlayerStats.Kind" xml:space="preserve"><value>Matches</value></data>
+  <data name="PlayerStats.Kind.All" xml:space="preserve"><value>Singles and doubles</value></data>
+  <data name="PlayerStats.Kind.Singles" xml:space="preserve"><value>Singles</value></data>
+  <data name="PlayerStats.Kind.Doubles" xml:space="preserve"><value>Doubles</value></data>
+  <data name="PlayerStats.Filter.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="PlayerStats.Filter.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="PlayerStats.Filter.From" xml:space="preserve"><value>From</value></data>
+  <data name="PlayerStats.Filter.To" xml:space="preserve"><value>to</value></data>
+  <data name="PlayerStats.Filter.StartScore" xml:space="preserve"><value>Start score</value></data>
+  <data name="PlayerStats.Columns" xml:space="preserve"><value>Columns …</value></data>
+  <data name="PlayerStats.Export" xml:space="preserve"><value>Export CSV …</value></data>
+  <data name="PlayerStats.Export.Filter" xml:space="preserve"><value>CSV file (*.csv)|*.csv</value></data>
+  <data name="PlayerStats.Col.Period" xml:space="preserve"><value>Period</value></data>
+  <data name="PlayerStats.Col.KeepPercent" xml:space="preserve"><value>Keep %</value></data>
+  <data name="PlayerStats.Col.BreakPercent" xml:space="preserve"><value>Break %</value></data>
+  <data name="PlayerStats.Col.WorstLeg" xml:space="preserve"><value>Worst leg</value></data>
+  <data name="PlayerStats.Col.DartsPerLeg" xml:space="preserve"><value>Darts/leg</value></data>
+  <data name="PlayerMatches.Title" xml:space="preserve"><value>Matches of {0}</value></data>
+  <data name="PlayerMatches.Summary" xml:space="preserve"><value>{0} matches, newest first</value></data>
+  <data name="PlayerMatches.Result.Won" xml:space="preserve"><value>Won</value></data>
+  <data name="PlayerMatches.Result.Drawn" xml:space="preserve"><value>Drawn</value></data>
+  <data name="PlayerMatches.Result.Lost" xml:space="preserve"><value>Lost</value></data>
+  <data name="PlayerMatches.Col.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="PlayerMatches.Col.Board" xml:space="preserve"><value>Board</value></data>
+  <data name="PlayerMatches.Col.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="PlayerMatches.Col.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="PlayerMatches.Col.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="PlayerMatches.Col.Legs" xml:space="preserve"><value>Legs</value></data>
+  <data name="PlayerMatches.Col.Average" xml:space="preserve"><value>Average</value></data>
+  <data name="PlayerMatches.Col.First9" xml:space="preserve"><value>First 9</value></data>
+  <data name="PlayerMatches.Col.Tons" xml:space="preserve"><value>100+</value></data>
+  <data name="PlayerMatches.Col.Tons140" xml:space="preserve"><value>140+</value></data>
+  <data name="PlayerMatches.Col.Tons180" xml:space="preserve"><value>180</value></data>
+  <data name="PlayerMatches.Col.HighVisit" xml:space="preserve"><value>High visit</value></data>
+  <data name="PlayerMatches.Col.HighFinish" xml:space="preserve"><value>High out</value></data>
+  <data name="PlayerMatches.Hint" xml:space="preserve"><value>Double-click a match to see its statistics, legs and visits.</value></data>
+</root>

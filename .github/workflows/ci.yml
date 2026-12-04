@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # Optional: a repository variable with the address of the ODMP specification repository; its examples folder feeds the
+      # conformance tests. Without it those tests are skipped.
+      ODMP_SPEC_REPO: ${{ vars.ODMP_SPEC_REPO }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the ODMP test vectors
+        if: env.ODMP_SPEC_REPO != ''
+        shell: pwsh
+        run: |
+          git clone --depth 1 $env:ODMP_SPEC_REPO "$env:RUNNER_TEMP/odmp"
+          "ODMP_EXAMPLES=$env:RUNNER_TEMP/odmp/examples" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: Restore
+        run: dotnet restore OdmpScore.sln --locked-mode
+
+      # Tests run on the Debug build: the end-to-end tests talk to the fake receiver over http://localhost, which only a Debug build allows.
+      - name: Build (Debug)
+        run: dotnet build OdmpScore.sln --no-restore -warnaserror
+
+      - name: Build (Release)
+        run: dotnet build OdmpScore.sln --no-restore -c Release -warnaserror
+
+      - name: Format
+        run: dotnet format OdmpScore.sln --no-restore --verify-no-changes
+
+      - name: Test
+        run: dotnet test OdmpScore.sln --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults

@@ -1,0 +1,217 @@
+<Window x:Class="OdmpScore.Wpf.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OdmpScore.Wpf.Resources"
+        Title="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Title]}"
+        Width="640" Height="760" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" Typography.NumeralAlignment="Tabular"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style TargetType="TextBlock" x:Key="ErrorText">
+            <Setter Property="Foreground" Value="#FFC62828" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Hint">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock x:Name="StatusLine" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Save]}" Command="{Binding SaveCommand}" IsDefault="True" MinWidth="110" Margin="0,0,8,0" Padding="8,4" />
+                <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Cancel]}" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="110" Padding="8,4" />
+            </StackPanel>
+        </StackPanel>
+
+        <TabControl>
+        <TabItem x:Name="ShortcutsTab" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Tab_Shortcuts]}">
+            <DockPanel DataContext="{Binding Shortcuts}" Margin="0,8,0,0">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Add]}" Command="{Binding AddCommand}" Padding="8,4" Margin="0,0,8,0" />
+                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Reset]}" Command="{Binding ResetCommand}" Padding="8,4" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource ErrorText}" Text="{Binding Conflicts}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,1" TextElement.FontSize="12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" MinWidth="130" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" Padding="4,1" ItemsSource="{Binding DataContext.Actions, RelativeSource={RelativeSource AncestorType=ItemsControl}}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Action}" />
+                                        <TextBox Grid.Column="1" Margin="4,0" Padding="2,1" Text="{Binding KeyText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="2" Padding="2,1" HorizontalContentAlignment="Center" Text="{Binding ValueText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="3" Content="✕" Margin="4,0,0,0" Padding="6,0" MinWidth="24"
+                                                ToolTip="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Remove]}"
+                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                    <TextBlock Foreground="#FFC62828" FontSize="11" TextWrapping="Wrap" Text="{Binding Error}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Error}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="GeneralTab" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Tab_General]}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Connection]}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Address]}" />
+                        <TextBox x:Name="AddressBox" Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[BaseUrl], FallbackValue=''}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Token]}" />
+                        <PasswordBox x:Name="TokenBox" PasswordChanged="OnTokenChanged" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding TokenInfo}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_TokenHint]}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[Token], FallbackValue=''}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Device]}" />
+                        <TextBox Text="{Binding Device, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding DefaultDevice, StringFormat='{}{0}'}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[Device], FallbackValue=''}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_TimeZone]}" />
+                        <ComboBox IsEditable="True" ItemsSource="{Binding TimeZones}" Text="{Binding TimeZoneId, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[TimeZoneId], FallbackValue=''}" />
+
+                        <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Test]}" Command="{Binding TestConnectionCommand}" HorizontalAlignment="Left" Padding="10,4" Margin="0,6,0,0" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Rules]}">
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_StartScore]}" />
+                            <TextBox Text="{Binding StartScore, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[StartScore], FallbackValue=''}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Format]}" />
+                            <ComboBox ItemsSource="{Binding FormatChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_LegsToWin]}" />
+                            <TextBox Text="{Binding LegsToWin, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[LegsToWin], FallbackValue=''}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_MaxLegs]}" />
+                            <TextBox Text="{Binding MaxLegs, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[MaxLegs], FallbackValue=''}" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_In]}" />
+                            <ComboBox ItemsSource="{Binding InChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding In}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Out]}" />
+                            <ComboBox ItemsSource="{Binding OutChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Out}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Bull]}" />
+                            <ComboBox ItemsSource="{Binding BullChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Bull}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_SetsToWin]}" />
+                            <TextBox Text="{Binding SetsToWin, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[SetsToWin], FallbackValue=''}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_MaxRounds]}" />
+                            <TextBox Text="{Binding MaxRounds, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[MaxRounds], FallbackValue=''}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </GroupBox>
+                <CheckBox Margin="0,0,0,10" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_ChangeStarter]}" IsChecked="{Binding ChangeStarterAtNewSet}" />
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Input]}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Impossible]}" />
+                        <ComboBox ItemsSource="{Binding ImpossibleChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ImpossibleScores}" />
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Pause]}" />
+                        <TextBox Text="{Binding ComputerPause, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[ComputerPause], FallbackValue=''}" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox x:Name="LanguageGroup" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Language]}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Language]}" />
+                        <ComboBox x:Name="LanguageBox" ItemsSource="{Binding LanguageChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Language}" />
+                        <TextBlock x:Name="LanguageChangedText" Margin="0,4,0,0" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                   Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Language_Changed]}"
+                                   Visibility="{Binding LanguageChanged, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding LanguageHint}" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding LogoHint}" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Updates]}">
+                    <StackPanel>
+                        <CheckBox Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_AutoUpdate]}" IsChecked="{Binding AutoUpdate}" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_AutoUpdate_Hint]}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_UpdateUrl]}" />
+                        <TextBox x:Name="UpdateUrlBox" Text="{Binding UpdateUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_UpdateUrl_Hint]}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[UpdateUrl], FallbackValue=''}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_UpdateChannel]}" />
+                        <TextBox x:Name="UpdateChannelBox" Text="{Binding UpdateChannel, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_UpdateChannel_Hint]}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[UpdateChannel], FallbackValue=''}" />
+
+                        <TextBlock x:Name="NotInstalledText" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Update_NotInstalled]}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Storage]}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_History]}" />
+                        <TextBox Text="{Binding HistoryLimit, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[HistoryLimit], FallbackValue=''}" />
+                        <CheckBox Margin="0,6,0,0" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_CsvAutoSave]}" IsChecked="{Binding CsvAutoSave}" />
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_CsvDirectory]}" />
+                        <TextBox Text="{Binding CsvDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[CsvDirectory], FallbackValue=''}" />
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_SharedStatsDirectory]}" />
+                        <TextBox Text="{Binding SharedStatsDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[SharedStatsDirectory], FallbackValue=''}" />
+                        <TextBlock Margin="0,2,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_SharedStatsDirectory_Hint]}" />
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+        </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

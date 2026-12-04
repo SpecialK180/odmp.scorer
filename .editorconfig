@@ -1,0 +1,5 @@
+[*.cs]
+# Enum values mirror the ODMP values (e.g. in/out "double"); renaming would obscure the mapping.
+dotnet_diagnostic.CA1720.severity = none
+# Static factory methods (Success/Fail) on Result<T> are the intended pattern.
+dotnet_diagnostic.CA1000.severity = none

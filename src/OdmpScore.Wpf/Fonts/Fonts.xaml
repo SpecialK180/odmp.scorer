@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Inter for text, Space Grotesk for names and big figures; the files are embedded next to this dictionary. Segoe UI if a file is missing.
+         WPF names the family of the static Inter files "Inter 24pt 24pt" (see FontTests). -->
+    <FontFamily x:Key="UiFont">./#Inter 24pt 24pt, Segoe UI</FontFamily>
+    <FontFamily x:Key="NumberFont">./#Space Grotesk, Segoe UI</FontFamily>
+</ResourceDictionary>

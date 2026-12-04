@@ -1,0 +1,75 @@
+name: Release
+
+# Push a tag "v<version>" (the version in src/OdmpScore.Wpf/OdmpScore.Wpf.csproj) and the scorer is built, tested, packed with
+# Velopack and published as a GitHub Release. The boards look at these releases by default (AppSettings.DefaultUpdateUrl),
+# so they pick the update up on their own. A tag with a suffix such as v1.4.0-beta.1 is published on the "beta" channel
+# (pre-release).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Update channel (win = stable, beta = pre-release)'
+        default: win
+        type: choice
+        options: [win, beta]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - name: Check tag and version
+        shell: pwsh
+        run: |
+          $project = 'src/OdmpScore.Wpf/OdmpScore.Wpf.csproj'
+          $version = ([xml](Get-Content $project)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $channel = '${{ inputs.channel }}'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+              $tag = $env:GITHUB_REF_NAME
+              if ($tag -ne "v$version") { throw "Tag $tag does not match <Version> $version in $project." }
+              if ($tag -match '-') { $channel = 'beta' }
+          }
+          if (-not $channel) { $channel = 'win' }
+          "CHANNEL=$channel" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "Version $version, channel $channel"
+
+      - name: Restore
+        run: dotnet restore OdmpScore.sln --locked-mode
+
+      # Same as CI: the tests run on the Debug build (the end-to-end tests need plain http to localhost).
+      - name: Test
+        run: dotnet test OdmpScore.sln --no-restore
+
+      # The same vpk version as the Velopack package in Directory.Packages.props.
+      - name: Install vpk
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Packages.props)).Project.ItemGroup.PackageVersion | Where-Object { $_.Include -eq 'Velopack' } | ForEach-Object { $_.Version }
+          dotnet tool install -g vpk --version $v
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./tools/Publish-Release.ps1 -GitHub -Channel $env:CHANNEL -RepoUrl "https://github.com/${{ github.repository }}"

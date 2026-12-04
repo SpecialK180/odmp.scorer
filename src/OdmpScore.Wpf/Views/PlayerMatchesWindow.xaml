@@ -1,0 +1,50 @@
+<Window x:Class="OdmpScore.Wpf.Views.PlayerMatchesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OdmpScore.Wpf.Resources"
+        Title="{Binding Title}"
+        Width="1000" Height="520" MinWidth="640" MinHeight="300"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" Typography.NumeralAlignment="Tabular"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <Style x:Key="Right" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="4,2" />
+        </Style>
+        <Style x:Key="Left" TargetType="TextBlock">
+            <Setter Property="Margin" Value="4,2" />
+        </Style>
+        <Style x:Key="Head" TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Text="{Binding Summary}" Foreground="{DynamicResource MutedTextBrush}" />
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource MutedTextBrush}"
+                   Text="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Hint]}" />
+        <DataGrid x:Name="Table" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single" ColumnHeaderStyle="{StaticResource Head}"
+                  Background="{DynamicResource PanelBackgroundBrush}" RowBackground="{DynamicResource PanelBackgroundBrush}" AlternatingRowBackground="{DynamicResource PanelBackgroundBrush}"
+                  BorderBrush="{DynamicResource PanelBorderBrush}" HorizontalGridLinesBrush="{DynamicResource GridLineBrush}"
+                  Foreground="{DynamicResource TextBrush}" MouseDoubleClick="OnRowDoubleClick" KeyDown="OnTableKeyDown">
+            <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Date]}" Binding="{Binding PlayedText}" SortMemberPath="Played" Width="Auto" ElementStyle="{StaticResource Left}" />
+                    <DataGridTextColumn x:Name="BoardColumn" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Board]}" Binding="{Binding Board}" Width="Auto" ElementStyle="{StaticResource Left}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Opponent]}" Binding="{Binding Opponent}" Width="Auto" ElementStyle="{StaticResource Left}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Start]}" Binding="{Binding StartScore}" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Result]}" Binding="{Binding Result}" Width="Auto" ElementStyle="{StaticResource Left}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Legs]}" Binding="{Binding LegsText}" SortMemberPath="OwnLegs" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Average]}" Binding="{Binding AverageText}" SortMemberPath="Average" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_First9]}" Binding="{Binding First9Text}" SortMemberPath="First9" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Tons]}" Binding="{Binding Tons}" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Tons140]}" Binding="{Binding Tons140}" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_Tons180]}" Binding="{Binding Tons180}" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_HighVisit]}" Binding="{Binding HighVisitText}" SortMemberPath="HighVisit" Width="Auto" ElementStyle="{StaticResource Right}" />
+                    <DataGridTextColumn Header="{Binding Source={x:Static res:Strings.Texts}, Path=[PlayerMatches_Col_HighFinish]}" Binding="{Binding HighFinishText}" SortMemberPath="HighFinish" Width="Auto" ElementStyle="{StaticResource Right}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,178 @@
+<Window x:Class="OdmpScore.Wpf.Views.NewGameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OdmpScore.Wpf.Resources"
+        xmlns:views="clr-namespace:OdmpScore.Wpf.Views"
+        Title="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Title]}"
+        Width="720" Height="780" MinWidth="600" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" Typography.NumeralAlignment="Tabular"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Hint">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <ItemsControl x:Name="ErrorList" ItemsSource="{Binding Errors}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="#FFC62828" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource Hint}" Margin="0,4,0,8" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Start]}" Command="{Binding StartCommand}" IsDefault="True" MinWidth="130" Margin="0,0,8,0" Padding="8,4" />
+                <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Cancel]}" IsCancel="True" MinWidth="110" Padding="8,4" />
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding CapabilitiesHint}" Margin="0,0,0,8" />
+
+                <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Fixture]}" />
+                <ComboBox x:Name="FixtureBox" ItemsSource="{Binding Fixtures}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFixture}" />
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Rules]}" Margin="0,10,0,10">
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_StartScore]}" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding StartScoreChoices}" Text="{Binding StartScore, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Format]}" />
+                            <ComboBox ItemsSource="{Binding FormatChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_LegsToWin]}" />
+                            <TextBox Text="{Binding LegsToWin, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_MaxLegs]}" />
+                            <TextBox Text="{Binding MaxLegs, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanUseMaxLegs}" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_In]}" />
+                            <ComboBox ItemsSource="{Binding InChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding In}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Out]}" />
+                            <ComboBox ItemsSource="{Binding OutChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Out}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Bull]}" />
+                            <ComboBox ItemsSource="{Binding BullChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Bull}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_SetsToWin]}" />
+                            <TextBox Text="{Binding SetsToWin, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanUseSets}" />
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_MaxRounds]}" />
+                            <TextBox Text="{Binding MaxRounds, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanUseMaxRounds}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </GroupBox>
+
+                <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Players]}">
+                    <StackPanel>
+                        <!-- Einzel or Doppel; the content below follows the choice. -->
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="SinglesButton" GroupName="Mode" IsChecked="{Binding IsSingles}" Margin="0,0,16,0"
+                                         Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Singles]}" />
+                            <RadioButton x:Name="DoublesButton" GroupName="Mode" IsChecked="{Binding Doubles}" IsEnabled="{Binding CanUseDoubles}"
+                                         Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Doubles]}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_PlayerCount]}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Doubles}" Value="True">
+                                                <Setter Property="Text" Value="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_TeamCount]}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ComboBox x:Name="CountBox" Width="60" ItemsSource="{Binding PlayerCounts}" SelectedItem="{Binding PlayerCount}" />
+                        </StackPanel>
+
+                        <!-- Einzel: a person or the computer per side. -->
+                        <ItemsControl x:Name="SlotList" ItemsSource="{Binding Slots}" Margin="0,8,0,0"
+                                      Visibility="{Binding IsSingles, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <CheckBox Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Computer]}" IsChecked="{Binding IsComputer}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <ComboBox IsEditable="True" Width="280" views:EditableComboLimit.MaxLength="80" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                          views:NameSearch.Names="{Binding DataContext.NameSuggestions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          IsEnabled="{Binding IsHuman}" />
+                                                <Button Margin="6,0,0,0" Padding="8,0" Command="{Binding CreateNameCommand}"
+                                                        Visibility="{Binding NameCanCreate, Converter={StaticResource BoolToVisibility}}"
+                                                        Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_CreatePlayer]}" />
+                                                <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Level]}" VerticalAlignment="Center" Margin="12,0,4,0" />
+                                                <ComboBox Width="60" SelectedItem="{Binding ComputerLevel}"
+                                                          ItemsSource="{Binding DataContext.ComputerLevels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          IsEnabled="{Binding IsComputer}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                                        Visibility="{Binding DataContext.CanUseHandicap, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Handicap]}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <TextBox Width="80" Text="{Binding Handicap, UpdateSourceTrigger=PropertyChanged}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Doppel: two players per team, no computer. -->
+                        <StackPanel x:Name="DoublesPanel" Margin="0,8,0,0" Visibility="{Binding ShowDoubles, Converter={StaticResource BoolToVisibility}}">
+                            <CheckBox x:Name="RecordThrowersBox" IsChecked="{Binding RecordThrowers}"
+                                      Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_RecordThrowers]}" />
+                            <ItemsControl x:Name="TeamList" ItemsSource="{Binding Slots}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Team]}" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Number}" FontWeight="Bold" Margin="4,0,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Player1]}" Width="70" VerticalAlignment="Center" />
+                                                    <ComboBox IsEditable="True" Width="280" views:EditableComboLimit.MaxLength="80" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                              views:NameSearch.Names="{Binding DataContext.NameSuggestions, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                    <Button Margin="6,0,0,0" Padding="8,0" Command="{Binding CreateNameCommand}"
+                                                            Visibility="{Binding NameCanCreate, Converter={StaticResource BoolToVisibility}}"
+                                                            Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_CreatePlayer]}" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Player2]}" Width="70" VerticalAlignment="Center" />
+                                                    <ComboBox IsEditable="True" Width="280" views:EditableComboLimit.MaxLength="80" Text="{Binding Partner, UpdateSourceTrigger=PropertyChanged}"
+                                                              views:NameSearch.Names="{Binding DataContext.NameSuggestions, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                    <Button Margin="6,0,0,0" Padding="8,0" Command="{Binding CreatePartnerCommand}"
+                                                            Visibility="{Binding PartnerCanCreate, Converter={StaticResource BoolToVisibility}}"
+                                                            Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_CreatePlayer]}" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                                            Visibility="{Binding DataContext.CanUseHandicap, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Handicap]}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <TextBox Width="80" Text="{Binding Handicap, UpdateSourceTrigger=PropertyChanged}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+                <CheckBox Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_ChangeStarter]}" IsChecked="{Binding ChangeStarterAtNewSet}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

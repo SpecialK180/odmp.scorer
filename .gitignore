@@ -1,0 +1,8 @@
+.claude/*.local.md
+.claude/settings.local.json
+bin/
+obj/
+.vs/
+*.user
+releases/
+publish/

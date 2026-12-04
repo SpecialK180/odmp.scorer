@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\OdmpScore.Core\OdmpScore.Core.csproj" />
+    <ProjectReference Include="..\OdmpScore.Odmp\OdmpScore.Odmp.csproj" />
+    <ProjectReference Include="..\OdmpScore.Sync\OdmpScore.Sync.csproj" />
+    <ProjectReference Include="..\OdmpScore.Storage\OdmpScore.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\languages\*.json" Link="languages\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Optional logo of the operator: put logo.png (or logo.jpg) in the folder "logo" of the repository; it goes next to the program and into the setup. -->
+    <Content Include="..\..\logo\logo.png" Condition="Exists('..\..\logo\logo.png')" Link="logo\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\logo\logo.jpg" Condition="Exists('..\..\logo\logo.jpg')" Link="logo\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Source of the built-in logo; Infrastructure/DefaultLogo.cs draws the same paths (WPF has no SVG). -->
+    <None Include="Assets\odmp-logo.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Inter (text) and Space Grotesk (figures), SIL Open Font License; the licence texts go next to the program. -->
+    <Resource Include="Fonts\*.ttf" />
+    <Content Include="Fonts\*-OFL.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- The release is published for win-x64 (tools/Publish-Release.ps1); named here so the lock file covers it and publishing does not change it. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <!-- The exe (and the shortcut the installer makes) is called ODMPScorer; the namespaces keep OdmpScore. -->
+    <AssemblyName>ODMPScorer</AssemblyName>
+    <!-- Program icon. -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Own Main (Program.cs): the updater's hooks must run before the application starts. -->
+    <StartupObject>OdmpScore.Wpf.Program</StartupObject>
+    <!-- The version of the program: sent as source.version and used as the release version by tools/Publish-Release.ps1. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>

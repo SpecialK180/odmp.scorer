@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="520" height="128" role="img" aria-label="ODMP">
+  <title>ODMP</title>
+  <style>
+    .ink { fill: none; stroke: #13293d; }
+    .type { fill: #13293d; fill-rule: evenodd; }
+    .hit { fill: #e5383b; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #e8eef3; } .type { fill: #e8eef3; } }
+  </style>
+  <!-- mark: open target, the three darts of a visit fly in through the gap -->
+  <path class="ink" stroke-width="6" d="M55.56 21.01A26 26 0 1 1 42.99 8.44"/>
+  <path class="ink" stroke-width="5" d="M46.50 25.24A16 16 0 1 1 38.76 17.50"/>
+  <circle class="hit" cx="32" cy="32" r="5"/>
+  <circle class="hit" cx="38.54" cy="25.46" r="1.8"/>
+  <circle class="hit" cx="46.67" cy="17.33" r="2.2"/>
+  <circle class="hit" cx="55.33" cy="8.67" r="2.6"/>
+  <!-- wordmark: O D M P as outlines, no font needed -->
+  <path class="type" d="M78 32A20 20 0 1 0 118 32A20 20 0 1 0 78 32Z M85 32A13 13 0 1 0 111 32A13 13 0 1 0 85 32Z"/>
+  <path class="type" d="M128 12H146A20 20 0 0 1 146 52H128Z M135 19H146A13 13 0 0 1 146 45H135Z"/>
+  <path class="type" d="M176 52V12H183L196 32L209 12H216V52H209V26L196 46L183 26V52Z"/>
+  <path class="type" d="M226 52V12H242A12 12 0 0 1 242 36H233V52Z M233 19H242A5 5 0 0 1 242 29H233Z"/>
+</svg>
