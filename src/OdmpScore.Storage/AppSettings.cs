@@ -18,6 +18,13 @@ public enum ThemeChoice
     System,
     Light,
     Dark,
+    BlueNight,
+    Green,
+    Sepia,
+    HighContrast,
+
+    /// <summary>The operator's own colours (<see cref="DisplaySettings.CustomColors"/>) on top of <see cref="DisplaySettings.CustomBase"/>.</summary>
+    Custom,
 }
 
 /// <summary>The rules a new game starts with; the player can change them per game.</summary>
@@ -38,7 +45,10 @@ public sealed record RuleDefaults(
         GameRules.Create(StartScore, In, Out, Bull, Format, LegsToWin, MaxLegs, SetsToWin, MaxRounds);
 }
 
-/// <summary>What the main window shows.</summary>
+/// <summary>
+/// What the main window shows. <paramref name="CustomColors"/> maps the name of a colour to <c>#RRGGBB</c>; a colour that is not in it
+/// keeps the value of <paramref name="CustomBase"/> (used when <paramref name="Theme"/> is <see cref="ThemeChoice.Custom"/>).
+/// </summary>
 public sealed record DisplaySettings(
     FontSizeStep FontSize = FontSizeStep.Medium,
     ThemeChoice Theme = ThemeChoice.System,
@@ -48,7 +58,9 @@ public sealed record DisplaySettings(
     bool ShowSyncStatus = true,
     IReadOnlyList<string>? StatisticKeys = null,
     bool ShowCheckoutPaths = true,
-    bool ShowDebugStatus = false);
+    bool ShowDebugStatus = false,
+    IReadOnlyDictionary<string, string>? CustomColors = null,
+    ThemeChoice CustomBase = ThemeChoice.Light);
 
 /// <summary>Saving matches as CSV.</summary>
 /// <param name="AutoSave">Write the file at the end of every leg and match.</param>

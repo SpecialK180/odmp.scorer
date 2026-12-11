@@ -79,7 +79,7 @@ public partial class App : Application
             () => Shutdown());
         _main = viewModel;
         var ownLogo = LogoLoader.Load(LogoLoader.Folders(services.Paths));
-        viewModel.Logo = ownLogo ?? DefaultLogo.Create(ThemeService.Effective(viewModel.Theme) == ThemeChoice.Dark);
+        viewModel.Logo = ownLogo ?? DefaultLogo.Create(false);
         viewModel.PickCsvFile = () =>
         {
             var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Strings.Get("Csv.Send.Filter"), InitialDirectory = services.Csv.Directory };
@@ -155,19 +155,41 @@ public partial class App : Application
         viewModel.RestoreBackup = () => backup.Restore();
         viewModel.ShowMessage = text => MessageBox.Show(text, Strings.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Information);
         viewModel.ConfirmDiscard = () => MessageBox.Show(Strings.Get("Discard.Confirm"), Strings.Get("App.Title"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        void ApplyTheme(ThemeChoice choice, IReadOnlyDictionary<string, string>? colors, ThemeChoice colorBase)
+        {
+            ThemeService.Apply(this, choice, colors, colorBase);
+            if (ownLogo is null)
+            {
+                viewModel.Logo = DefaultLogo.Create(ThemeService.IsDark(this));
+            }
+        }
+
+        void ApplyCurrentTheme() => ApplyTheme(viewModel.Theme, viewModel.CustomColors, viewModel.CustomBase);
+
         viewModel.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(MainViewModel.Theme))
+            if (args.PropertyName is nameof(MainViewModel.Theme) or nameof(MainViewModel.CustomColors) or nameof(MainViewModel.CustomBase))
             {
-                ThemeService.Apply(this, viewModel.Theme);
-                if (ownLogo is null)
-                {
-                    viewModel.Logo = DefaultLogo.Create(ThemeService.Effective(viewModel.Theme) == ThemeChoice.Dark);
-                }
+                ApplyCurrentTheme();
             }
         };
+        viewModel.OpenColorEditor = () =>
+        {
+            // Starts from the own colours, or from the scheme in use now.
+            var custom = viewModel.Theme == ThemeChoice.Custom;
+            var start = custom ? viewModel.CustomBase : ThemeService.Concrete(viewModel.Theme);
+            var editor = new ColorEditorViewModel(ThemeService.Palette, start, custom ? viewModel.CustomColors : null);
+            editor.Changed += (colorBase, colors) => ApplyTheme(ThemeChoice.Custom, colors, colorBase);
+            var window = new Views.ColorEditorWindow(editor) { Owner = MainWindow };
+            if (window.ShowDialog() == true)
+            {
+                viewModel.SetCustomColors(editor.Base, editor.Overrides());
+            }
 
-        ThemeService.Apply(this, viewModel.Theme);
+            ApplyCurrentTheme();
+        };
+
+        ApplyCurrentTheme();
         var status = new SyncStatusViewModel(services);
         viewModel.SetSync(status);
         var pump = new SyncPump(services);

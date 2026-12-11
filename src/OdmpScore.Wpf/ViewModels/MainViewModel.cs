@@ -18,6 +18,8 @@ public sealed class MainViewModel : ObservableObject
     private ZoneVisibility _zones;
     private string[] _players;
     private ThemeChoice _theme;
+    private IReadOnlyDictionary<string, string>? _customColors;
+    private ThemeChoice _customBase;
     private FontSizeStep _fontSize;
     private bool _fullscreen;
     private bool _menuRevealed;
@@ -45,6 +47,8 @@ public sealed class MainViewModel : ObservableObject
         display ??= new DisplaySettings();
         _onDisplayChanged = onDisplayChanged;
         _theme = display.Theme;
+        _customColors = display.CustomColors;
+        _customBase = display.CustomBase;
         _fontSize = display.FontSize;
         _fullscreen = display.Fullscreen;
         _statisticKeys = display.StatisticKeys;
@@ -418,13 +422,63 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _theme, value))
             {
-                OnPropertyChanged(nameof(IsThemeSystem));
-                OnPropertyChanged(nameof(IsThemeLight));
-                OnPropertyChanged(nameof(IsThemeDark));
+                NotifyThemeFlags();
                 DisplayChanged();
             }
         }
     }
+
+    /// <summary>The own colours (name → <c>#RRGGBB</c>), laid over <see cref="CustomBase"/> when <see cref="Theme"/> is <see cref="ThemeChoice.Custom"/>.</summary>
+    public IReadOnlyDictionary<string, string>? CustomColors => _customColors;
+
+    public ThemeChoice CustomBase => _customBase;
+
+    /// <summary>Takes the own colours and switches to them.</summary>
+    public void SetCustomColors(ThemeChoice colorBase, IReadOnlyDictionary<string, string> colors)
+    {
+        _customBase = colorBase;
+        _customColors = colors;
+        OnPropertyChanged(nameof(CustomColors));
+        OnPropertyChanged(nameof(CustomBase));
+        if (_theme == ThemeChoice.Custom)
+        {
+            NotifyThemeFlags();
+            DisplayChanged();
+        }
+        else
+        {
+            Theme = ThemeChoice.Custom;
+        }
+    }
+
+    /// <summary>The menu item "Own colours …": opens the editor of the own colours (set by the program).</summary>
+    public Action? OpenColorEditor { get; set; }
+
+    public IRelayCommand OpenColorEditorCommand => _openColorEditorCommand ??= new RelayCommand(() => OpenColorEditor?.Invoke());
+
+    private IRelayCommand? _openColorEditorCommand;
+
+    private void NotifyThemeFlags()
+    {
+        OnPropertyChanged(nameof(IsThemeSystem));
+        OnPropertyChanged(nameof(IsThemeLight));
+        OnPropertyChanged(nameof(IsThemeDark));
+        OnPropertyChanged(nameof(IsThemeBlueNight));
+        OnPropertyChanged(nameof(IsThemeGreen));
+        OnPropertyChanged(nameof(IsThemeSepia));
+        OnPropertyChanged(nameof(IsThemeHighContrast));
+        OnPropertyChanged(nameof(IsThemeCustom));
+    }
+
+    public bool IsThemeBlueNight => _theme == ThemeChoice.BlueNight;
+
+    public bool IsThemeGreen => _theme == ThemeChoice.Green;
+
+    public bool IsThemeSepia => _theme == ThemeChoice.Sepia;
+
+    public bool IsThemeHighContrast => _theme == ThemeChoice.HighContrast;
+
+    public bool IsThemeCustom => _theme == ThemeChoice.Custom;
 
     public bool IsThemeSystem => _theme == ThemeChoice.System;
 
@@ -683,7 +737,9 @@ public sealed class MainViewModel : ObservableObject
         _zones.Footer,
         _statisticKeys,
         _showCheckoutPaths,
-        _showDebugStatus);
+        _showDebugStatus,
+        _customColors,
+        _customBase);
 
     private IReadOnlyList<StatisticsPanel> EmptyPanels() => [.. Enumerable.Range(0, 3).Select(i => StatisticsPanel.Empty(i < _players.Length ? _players[i] : string.Empty))];
 

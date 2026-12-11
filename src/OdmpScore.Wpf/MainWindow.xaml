@@ -490,6 +490,12 @@
                     <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_System]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.System}" IsChecked="{Binding IsThemeSystem, Mode=OneWay}" />
                     <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Light]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Light}" IsChecked="{Binding IsThemeLight, Mode=OneWay}" />
                     <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Dark]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Dark}" IsChecked="{Binding IsThemeDark, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_BlueNight]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.BlueNight}" IsChecked="{Binding IsThemeBlueNight, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Green]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Green}" IsChecked="{Binding IsThemeGreen, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Sepia]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.Sepia}" IsChecked="{Binding IsThemeSepia, Mode=OneWay}" />
+                    <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_HighContrast]}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static storage:ThemeChoice.HighContrast}" IsChecked="{Binding IsThemeHighContrast, Mode=OneWay}" />
+                    <Separator />
+                    <MenuItem x:Name="ColorEditorMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Theme_Custom]}" Command="{Binding OpenColorEditorCommand}" IsChecked="{Binding IsThemeCustom, Mode=OneWay}" />
                 </MenuItem>
                 <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_View_FontSize]}">
                     <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[FontSize_Small]}" Command="{Binding SetFontSizeCommand}" CommandParameter="{x:Static storage:FontSizeStep.Small}" IsChecked="{Binding IsFontSmall, Mode=OneWay}" />

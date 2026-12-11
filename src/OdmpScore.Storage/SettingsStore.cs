@@ -179,7 +179,11 @@ public static class SettingsSanitizer
     {
         var keys = display.StatisticKeys?.Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k.Trim()).Distinct(StringComparer.Ordinal).ToList()
             ?? [.. AppSettings.DefaultStatisticKeys];
-        return display with { StatisticKeys = keys };
+        var colors = display.CustomColors?
+            .Where(c => !string.IsNullOrWhiteSpace(c.Key) && c.Value is not null && System.Text.RegularExpressions.Regex.IsMatch(c.Value, "^#[0-9A-Fa-f]{6}$"))
+            .ToDictionary(c => c.Key, c => c.Value.ToUpperInvariant(), StringComparer.Ordinal);
+        var colorBase = display.CustomBase is ThemeChoice.System or ThemeChoice.Custom ? ThemeChoice.Light : display.CustomBase;
+        return display with { StatisticKeys = keys, CustomColors = colors, CustomBase = colorBase };
     }
 
     private static List<ShortcutBinding> SanitizeShortcuts(IReadOnlyList<ShortcutBinding> bindings, List<SettingsProblem> problems)

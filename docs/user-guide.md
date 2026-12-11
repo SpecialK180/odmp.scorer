@@ -61,7 +61,7 @@ The data lives in `%LOCALAPPDATA%\OdmpScore\` (`settings.json`, `token.bin`, `se
 - **End:** Match → "End match …" (won by / drawn / abandoned); "Discard match" deletes the running match after a confirmation.
 - **Crash:** at the next start a dialog asks whether to continue or discard the running match.
 - **Footer:** online/offline, number of waiting messages, last transfer; the notice list shows code, message and time (texts of the receiver are shown as plain text only).
-- **View:** zones individually, full screen (F11, the menu appears at the upper edge), colour scheme, text size (small/medium/large), figures.
+- **View:** zones individually, full screen (F11, the menu appears at the upper edge), colour scheme (see below), text size (small/medium/large), figures.
 
 ## Shortcuts
 
@@ -96,6 +96,10 @@ Every match is saved at the end of every leg and at the end of the match as `{yy
 English is built in. German comes with the program (`languages\de.json`). To add a language, copy `de.json`, translate the values, name the file after the language code (for example `fr.json`) and put it in `%LOCALAPPDATA%\OdmpScore\languages`. Keys that a file lacks fall back to English. Choose the language in the settings; it applies after a restart. If nothing is chosen, the language of Windows is used if a file for it exists.
 
 ## Logo
+
+### Colour schemes
+
+*View → Colour scheme* offers Like Windows, Light, Dark, Blue night, Green, Sepia and High contrast. **Own colours …** opens an editor with every colour of the window (background, text, accent, score table, active player and so on): pick a scheme to start from, select a colour and change it with the hex field (`#RRGGBB`) or the R/G/B sliders. The main window shows every change at once. Changed colours are shown in bold; *Reset this colour* and *Reset all colours* go back to the starting scheme. A hint appears when text and background are hard to tell apart. *Export …* and *Import …* write and read a small `.json` file, to use the same colours on another board. Save keeps the colours (in `settings.json`), Cancel drops the changes.
 
 A `logo.png` (or `logo.jpg`, at most 1 MB and 2048 × 2048 pixels) in `%LOCALAPPDATA%\OdmpScore\logo` is shown in a strip at the bottom of the main window. Without one the built-in ODMP logo is shown, in light or dark ink to match the theme. A transparent PNG works best.
 

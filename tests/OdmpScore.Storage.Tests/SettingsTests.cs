@@ -150,6 +150,22 @@ public sealed class SettingsTests : IDisposable
     // --- Saving and loading ---
 
     [Fact]
+    public void Custom_colours_survive_and_wrong_ones_are_dropped()
+    {
+        var colors = new Dictionary<string, string> { ["Accent"] = "#aabbcc", ["Text"] = "red", ["Card"] = "#112233" };
+        var settings = new AppSettings(Display: new DisplaySettings(Theme: ThemeChoice.Custom, CustomColors: colors, CustomBase: ThemeChoice.Dark));
+
+        Assert.True(Store().Save(settings).IsSaved);
+        var display = Store().Load().Settings.DisplayOptions;
+
+        Assert.Equal(ThemeChoice.Custom, display.Theme);
+        Assert.Equal(ThemeChoice.Dark, display.CustomBase);
+        Assert.Equal(2, display.CustomColors!.Count);
+        Assert.Equal("#AABBCC", display.CustomColors["Accent"]);
+        Assert.False(display.CustomColors.ContainsKey("Text"));
+    }
+
+    [Fact]
     public void Settings_survive_a_round_trip_with_every_group()
     {
         var settings = new AppSettings(

@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFEEF4EE" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#FFCFDCCF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#FF14231A" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#FF566B5B" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF1F7A3D" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="BarBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="HeaderTextBrush" Color="#FF14231A" />
+    <SolidColorBrush x:Key="LabelBrush" Color="#FF1F7A3D" />
+    <SolidColorBrush x:Key="InputCellBrush" Color="#FFFFF3B8" />
+    <SolidColorBrush x:Key="GridLineBrush" Color="#FFCFDCCF" />
+    <SolidColorBrush x:Key="TableBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="MiddleColumnBrush" Color="#FFEEF4EE" />
+    <SolidColorBrush x:Key="RemainingBackgroundBrush" Color="#FFEEF4EE" />
+    <SolidColorBrush x:Key="RemainingTextBrush" Color="#FF14231A" />
+    <SolidColorBrush x:Key="ActiveBorderBrush" Color="#FF1F7A3D" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#FFCFDCCF" />
+    <SolidColorBrush x:Key="KeyCapBorderBrush" Color="#FFB9CBBB" />
+</ResourceDictionary>

@@ -45,6 +45,42 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Menu.View.Theme" xml:space="preserve"><value>_Colour scheme</value></data>
   <data name="Theme.System" xml:space="preserve"><value>Like Windows</value></data>
   <data name="Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme.BlueNight" xml:space="preserve"><value>Blue night</value></data>
+  <data name="Theme.Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Theme.Sepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="Theme.HighContrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Theme.Custom" xml:space="preserve"><value>Own colours …</value></data>
+  <data name="ColorEditor.Title" xml:space="preserve"><value>Own colours</value></data>
+  <data name="ColorEditor.Base" xml:space="preserve"><value>Start from:</value></data>
+  <data name="ColorEditor.Hex" xml:space="preserve"><value>Colour (#RRGGBB)</value></data>
+  <data name="ColorEditor.ResetOne" xml:space="preserve"><value>Reset this colour</value></data>
+  <data name="ColorEditor.ResetAll" xml:space="preserve"><value>Reset all colours</value></data>
+  <data name="ColorEditor.Import" xml:space="preserve"><value>Import …</value></data>
+  <data name="ColorEditor.Export" xml:space="preserve"><value>Export …</value></data>
+  <data name="ColorEditor.Filter" xml:space="preserve"><value>Colour scheme (*.json)|*.json</value></data>
+  <data name="ColorEditor.ImportFailed" xml:space="preserve"><value>The file is not a colour scheme of this program.</value></data>
+  <data name="ColorEditor.LowContrast" xml:space="preserve"><value>Low contrast, hard to read: {0}</value></data>
+  <data name="ThemeColor.WindowBackground" xml:space="preserve"><value>Window background</value></data>
+  <data name="ThemeColor.PanelBackground" xml:space="preserve"><value>Panel background</value></data>
+  <data name="ThemeColor.PanelBorder" xml:space="preserve"><value>Panel border</value></data>
+  <data name="ThemeColor.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="ThemeColor.MutedText" xml:space="preserve"><value>Secondary text</value></data>
+  <data name="ThemeColor.Accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="ThemeColor.OnAccent" xml:space="preserve"><value>Text on accent</value></data>
+  <data name="ThemeColor.BarBackground" xml:space="preserve"><value>Bar background</value></data>
+  <data name="ThemeColor.HeaderBackground" xml:space="preserve"><value>Header background</value></data>
+  <data name="ThemeColor.HeaderText" xml:space="preserve"><value>Header text</value></data>
+  <data name="ThemeColor.Label" xml:space="preserve"><value>Labels</value></data>
+  <data name="ThemeColor.InputCell" xml:space="preserve"><value>Input cell</value></data>
+  <data name="ThemeColor.GridLine" xml:space="preserve"><value>Grid lines</value></data>
+  <data name="ThemeColor.TableBackground" xml:space="preserve"><value>Score table background</value></data>
+  <data name="ThemeColor.MiddleColumn" xml:space="preserve"><value>Middle column</value></data>
+  <data name="ThemeColor.RemainingBackground" xml:space="preserve"><value>Remaining score background</value></data>
+  <data name="ThemeColor.RemainingText" xml:space="preserve"><value>Remaining score text</value></data>
+  <data name="ThemeColor.ActiveBorder" xml:space="preserve"><value>Active player border</value></data>
+  <data name="ThemeColor.Card" xml:space="preserve"><value>Card</value></data>
+  <data name="ThemeColor.CardBorder" xml:space="preserve"><value>Card border</value></data>
+  <data name="ThemeColor.KeyCapBorder" xml:space="preserve"><value>Key border</value></data>
   <data name="Theme.Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Menu.View.FontSize" xml:space="preserve"><value>_Text size</value></data>
   <data name="FontSize.Small" xml:space="preserve"><value>Small</value></data>
