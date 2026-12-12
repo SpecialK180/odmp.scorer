@@ -229,6 +229,73 @@ public sealed class LogoTests : IDisposable
     }
 
     [Fact]
+    public void Import_copies_the_picture_as_logo_png()
+    {
+        var source = Path.Combine(Folder("elsewhere"), "my picture.png");
+        WritePng(source, 40, 10);
+        var target = Path.Combine(_dir, "logo");
+
+        Assert.Equal(LogoProblem.None, LogoLoader.Import(source, target));
+
+        Assert.True(File.Exists(Path.Combine(target, "logo.png")));
+        Assert.True(File.Exists(source));
+        Assert.Equal(40, LoadedWidth(target));
+    }
+
+    [Fact]
+    public void Import_of_a_jpg_replaces_an_old_png()
+    {
+        var target = Folder("logo");
+        WritePng(Path.Combine(target, "logo.png"), 40, 10);
+        var source = Path.Combine(Folder("elsewhere"), "new.jpg");
+        Sta(() =>
+        {
+            var bitmap = BitmapSource.Create(20, 10, 96, 96, PixelFormats.Bgra32, null, new byte[20 * 10 * 4], 20 * 4);
+            var encoder = new JpegBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var stream = File.Create(source);
+            encoder.Save(stream);
+        });
+
+        Assert.Equal(LogoProblem.None, LogoLoader.Import(source, target));
+
+        Assert.False(File.Exists(Path.Combine(target, "logo.png")));
+        Assert.Equal(20, LoadedWidth(target));
+    }
+
+    [Fact]
+    public void Import_refuses_what_Load_would_refuse_and_keeps_the_old_logo()
+    {
+        var target = Folder("logo");
+        WritePng(Path.Combine(target, "logo.png"), 40, 10);
+        var elsewhere = Folder("elsewhere");
+        var huge = Path.Combine(elsewhere, "huge.png");
+        WritePng(huge, LogoLoader.MaxPixels + 1, 4);
+        var text = Path.Combine(elsewhere, "text.png");
+        File.WriteAllText(text, "not a picture");
+        var gif = Path.Combine(elsewhere, "x.gif");
+        WritePng(gif, 4, 4);
+
+        Assert.Equal(LogoProblem.TooManyPixels, LogoLoader.Import(huge, target));
+        Assert.Equal(LogoProblem.NotAnImage, LogoLoader.Import(text, target));
+        Assert.Equal(LogoProblem.NotAnImage, LogoLoader.Import(gif, target));
+        Assert.Equal(40, LoadedWidth(target));
+    }
+
+    [Fact]
+    public void Remove_deletes_the_own_logo()
+    {
+        var target = Folder("logo");
+        WritePng(Path.Combine(target, "logo.png"), 40, 10);
+        Assert.True(LogoLoader.HasOwn(target));
+
+        Assert.True(LogoLoader.Remove(target));
+
+        Assert.False(LogoLoader.HasOwn(target));
+        Assert.Null(LoadedWidth(target));
+    }
+
+    [Fact]
     public void Folders_are_the_logo_directory_of_the_settings_then_the_one_next_to_the_program()
     {
         var paths = new StoragePaths(_dir);

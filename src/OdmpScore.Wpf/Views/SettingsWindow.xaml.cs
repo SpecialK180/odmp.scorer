@@ -14,6 +14,13 @@ public partial class SettingsWindow : Window
         _viewModel = viewModel;
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.PickLogoFile ??= PickLogo;
+    }
+
+    private string? PickLogo()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = OdmpScore.Wpf.Resources.Strings.Get("Settings.Logo.Filter") };
+        return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 
     private void OnTokenChanged(object sender, RoutedEventArgs e) => _viewModel.Token = TokenBox.Password;

@@ -48,6 +48,7 @@ public sealed class SettingsViewModel : ObservableObject
     private string _updateChannel;
     private string _status = string.Empty;
     private bool _isTesting;
+    private string _logoMessage;
     private IReadOnlyDictionary<string, string> _errors = new Dictionary<string, string>();
 
     public SettingsViewModel(AppServices services, Action? close = null)
@@ -87,7 +88,10 @@ public sealed class SettingsViewModel : ObservableObject
         _updateChannel = s.UpdateChannel ?? string.Empty;
         LanguageChoices = [new(string.Empty, Strings.Get("Settings.Language.Auto")), .. Strings.Available.Select(l => new Choice<string>(l.Code, l.Name))];
         LanguageHint = Strings.Format("Settings.Language.Hint", services.Paths.LanguageDirectory);
-        LogoHint = Strings.Format("Settings.Logo.Hint", services.Paths.LogoDirectory);
+        LogoHint = Strings.Get("Settings.Logo.Hint");
+        _logoMessage = LogoState();
+        ChooseLogoCommand = new RelayCommand(ChooseLogo);
+        ResetLogoCommand = new RelayCommand(ResetLogo, () => LogoLoader.HasOwn(_services.Paths.LogoDirectory));
 
         Shortcuts = new ShortcutsViewModel(s.ShortcutList);
         SaveCommand = new RelayCommand(() => Save());
@@ -269,8 +273,25 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>Says that a language applies after the next start and where more language files go.</summary>
     public string LanguageHint { get; }
 
-    /// <summary>Where to put the logo file and its limits.</summary>
+    /// <summary>The best size of a logo and the limits of the file.</summary>
     public string LogoHint { get; }
+
+    /// <summary>Which logo is in use, or why the chosen picture was not taken.</summary>
+    public string LogoMessage
+    {
+        get => _logoMessage;
+        private set => SetProperty(ref _logoMessage, value);
+    }
+
+    /// <summary>Asks the operator for a picture file (set by the window); <c>null</c> when nothing was chosen.</summary>
+    public Func<string?>? PickLogoFile { get; set; }
+
+    /// <summary>Called after the logo was replaced or removed, so the main window shows the new one at once.</summary>
+    public Action? LogoChanged { get; set; }
+
+    public IRelayCommand ChooseLogoCommand { get; }
+
+    public IRelayCommand ResetLogoCommand { get; }
 
     /// <summary>The code of the language (empty: like Windows).</summary>
     public string Language
@@ -553,6 +574,49 @@ public sealed class SettingsViewModel : ObservableObject
             _ => result.Outcome.ToString(),
         };
     }
+
+    // --- Logo ---
+
+    // A logo is a file, not a setting: it is replaced at once and Cancel does not undo it.
+    private void ChooseLogo()
+    {
+        if (PickLogoFile?.Invoke() is not { } file)
+        {
+            return;
+        }
+
+        var problem = LogoLoader.Import(file, _services.Paths.LogoDirectory);
+        if (problem == LogoProblem.None)
+        {
+            LogoChanged?.Invoke();
+            LogoMessage = Strings.Get("Settings.Logo.Replaced");
+            ResetLogoCommand.NotifyCanExecuteChanged();
+            return;
+        }
+
+        LogoMessage = Strings.Get(problem switch
+        {
+            LogoProblem.TooLarge => "Settings.Logo.TooLarge",
+            LogoProblem.TooManyPixels => "Settings.Logo.TooManyPixels",
+            LogoProblem.CannotCopy => "Settings.Logo.CannotCopy",
+            _ => "Settings.Logo.NotAnImage",
+        });
+    }
+
+    private void ResetLogo()
+    {
+        if (!LogoLoader.Remove(_services.Paths.LogoDirectory))
+        {
+            LogoMessage = Strings.Get("Settings.Logo.CannotCopy");
+            return;
+        }
+
+        LogoChanged?.Invoke();
+        LogoMessage = LogoState();
+        ResetLogoCommand.NotifyCanExecuteChanged();
+    }
+
+    private string LogoState() => Strings.Get(LogoLoader.HasOwn(_services.Paths.LogoDirectory) ? "Settings.Logo.Own" : "Settings.Logo.BuiltIn");
 
     // --- Helpers ---
 

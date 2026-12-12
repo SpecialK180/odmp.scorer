@@ -236,7 +236,18 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Settings.Language" xml:space="preserve"><value>Language of the interface</value></data>
   <data name="Settings.Language.Auto" xml:space="preserve"><value>Like Windows</value></data>
   <data name="Settings.Language.Hint" xml:space="preserve"><value>Applies after the next start. More languages: put files “xx.json” in the folder {0} (template: languages\de.json next to the program).</value></data>
-  <data name="Settings.Logo.Hint" xml:space="preserve"><value>Logo: put the file “logo.png” in the folder {0} (at most 1 MB, 2048 × 2048 pixels). Applies after the next start.</value></data>
+  <data name="Settings.Group.Logo" xml:space="preserve"><value>Logo</value></data>
+  <data name="Settings.Logo.Hint" xml:space="preserve"><value>Best: a wide picture, about 4:1 (like the built-in logo), e.g. 520 × 128 pixels, as PNG with a transparent background. It is shown at most 36 points high at the right of the key bar; twice that many pixels keep it sharp on high-resolution screens. Use a colour that reads on light and dark colour schemes. Limits: PNG or JPG, at most 1 MB and 2048 × 2048 pixels.</value></data>
+  <data name="Settings.Logo.Choose" xml:space="preserve"><value>Choose logo …</value></data>
+  <data name="Settings.Logo.Reset" xml:space="preserve"><value>Back to built-in logo</value></data>
+  <data name="Settings.Logo.Filter" xml:space="preserve"><value>Pictures (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value></data>
+  <data name="Settings.Logo.Own" xml:space="preserve"><value>Your own logo is in use.</value></data>
+  <data name="Settings.Logo.BuiltIn" xml:space="preserve"><value>The built-in ODMP logo is in use.</value></data>
+  <data name="Settings.Logo.Replaced" xml:space="preserve"><value>Logo replaced. It is already shown in the main window.</value></data>
+  <data name="Settings.Logo.NotAnImage" xml:space="preserve"><value>This file is not a usable PNG or JPG picture.</value></data>
+  <data name="Settings.Logo.TooLarge" xml:space="preserve"><value>The file is larger than 1 MB.</value></data>
+  <data name="Settings.Logo.TooManyPixels" xml:space="preserve"><value>The picture is larger than 2048 × 2048 pixels.</value></data>
+  <data name="Settings.Logo.CannotCopy" xml:space="preserve"><value>The logo file could not be written.</value></data>
   <data name="Stat.Average" xml:space="preserve"><value>Match Avg</value></data>
   <data name="Stat.LegAverage" xml:space="preserve"><value>Leg Avg</value></data>
   <data name="Stat.First9" xml:space="preserve"><value>First 9</value></data>

@@ -14,6 +14,7 @@ public partial class App : Application
 {
     private AppServices? _services;
     private MainViewModel? _main;
+    private System.Windows.Media.ImageSource? _ownLogo;
     private Action? _stopSync;
     private UpdateCoordinator? _updates;
     private DateTimeOffset _lastErrorShown = DateTimeOffset.MinValue;
@@ -78,8 +79,8 @@ public partial class App : Application
             () => OpenNewGame(services),
             () => Shutdown());
         _main = viewModel;
-        var ownLogo = LogoLoader.Load(LogoLoader.Folders(services.Paths));
-        viewModel.Logo = ownLogo ?? DefaultLogo.Create(false);
+        _ownLogo = LogoLoader.Load(LogoLoader.Folders(services.Paths));
+        viewModel.Logo = _ownLogo ?? DefaultLogo.Create(false);
         viewModel.PickCsvFile = () =>
         {
             var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Strings.Get("Csv.Send.Filter"), InitialDirectory = services.Csv.Directory };
@@ -158,7 +159,7 @@ public partial class App : Application
         void ApplyTheme(ThemeChoice choice, IReadOnlyDictionary<string, string>? colors, ThemeChoice colorBase)
         {
             ThemeService.Apply(this, choice, colors, colorBase);
-            if (ownLogo is null)
+            if (_ownLogo is null)
             {
                 viewModel.Logo = DefaultLogo.Create(ThemeService.IsDark(this));
             }
@@ -296,6 +297,7 @@ public partial class App : Application
         {
             vm.Closing += (_, _) => dialog.Close();
         }
+            vm.LogoChanged = () => ReloadLogo(services);
 
         dialog.ShowDialog();
         if (dialog.DataContext is SettingsViewModel { Saved: true, RestartNeeded: true })
@@ -305,6 +307,16 @@ public partial class App : Application
     }
 
     protected override void OnExit(ExitEventArgs e)
+    /// <summary>Shows the logo of the operator again after it was replaced or removed (the built-in one if none is left).</summary>
+    private void ReloadLogo(AppServices services)
+    {
+        _ownLogo = LogoLoader.Load(LogoLoader.Folders(services.Paths));
+        if (_main is not null)
+        {
+            _main.Logo = _ownLogo ?? DefaultLogo.Create(ThemeService.IsDark(this));
+        }
+    }
+
     {
         _stopSync?.Invoke();
         _services?.Dispose();

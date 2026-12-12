@@ -6,7 +6,17 @@ using OdmpScore.Storage;
 
 namespace OdmpScore.Wpf.Infrastructure;
 
-/// <summary>Loads the optional logo (<c>logo.png</c>, else <c>logo.jpg</c>) from the first folder that has a usable one.</summary>
+/// <summary>Why a picture was not taken as logo.</summary>
+public enum LogoProblem
+{
+    None,
+    NotAnImage,
+    TooLarge,
+    TooManyPixels,
+    CannotCopy,
+}
+
+/// <summary>Loads the optional logo (<c>logo.png</c>, else <c>logo.jpg</c>) from the first folder that has a usable one, and puts a chosen picture there.</summary>
 public static class LogoLoader
 {
     public const long MaxFileBytes = 1024 * 1024;
@@ -36,14 +46,83 @@ public static class LogoLoader
         return null;
     }
 
-    private static BitmapImage? TryLoad(string path)
+    /// <summary>Checks the picture and copies it as the logo of the operator, replacing the one there. The original stays untouched.</summary>
+    public static LogoProblem Import(string source, string directory)
+    {
+        var extension = Path.GetExtension(source).ToLowerInvariant();
+        var name = extension switch
+        {
+            ".png" => "logo.png",
+            ".jpg" or ".jpeg" => "logo.jpg",
+            _ => null,
+        };
+        if (name is null)
+        {
+            return LogoProblem.NotAnImage;
+        }
+
+        var problem = Read(source, out _);
+        if (problem != LogoProblem.None)
+        {
+            return problem;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.Copy(source, Path.Combine(directory, name), overwrite: true);
+
+            // Only one file may stay, or the .png would hide a new .jpg.
+            foreach (var other in FileNames.Where(n => n != name))
+            {
+                File.Delete(Path.Combine(directory, other));
+            }
+
+            return LogoProblem.None;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return LogoProblem.CannotCopy;
+        }
+    }
+
+    /// <summary>Removes the logo of the operator, so the one next to the program or the built-in one shows again. Returns whether it worked.</summary>
+    public static bool Remove(string directory)
     {
         try
         {
-            var info = new FileInfo(path);
-            if (!info.Exists || info.Length is 0 or > MaxFileBytes)
+            foreach (var name in FileNames)
             {
-                return null;
+                File.Delete(Path.Combine(directory, name));
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Whether the folder of the operator holds a logo file.</summary>
+    public static bool HasOwn(string directory) => FileNames.Any(name => File.Exists(Path.Combine(directory, name)));
+
+    private static BitmapImage? TryLoad(string path) => Read(path, out var image) == LogoProblem.None ? image : null;
+
+    private static LogoProblem Read(string path, out BitmapImage? image)
+    {
+        image = null;
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length is 0)
+            {
+                return LogoProblem.NotAnImage;
+            }
+
+            if (info.Length > MaxFileBytes)
+            {
+                return LogoProblem.TooLarge;
             }
 
             using var memory = new MemoryStream(File.ReadAllBytes(path));
@@ -52,22 +131,23 @@ public static class LogoLoader
             var frame = BitmapDecoder.Create(memory, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
             if (frame.PixelWidth > MaxPixels || frame.PixelHeight > MaxPixels)
             {
-                return null;
+                return LogoProblem.TooManyPixels;
             }
 
             memory.Position = 0;
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.StreamSource = memory;
-            image.EndInit();
-            image.Freeze();
-            return image;
+            var loaded = new BitmapImage();
+            loaded.BeginInit();
+            loaded.CacheOption = BitmapCacheOption.OnLoad;
+            loaded.StreamSource = memory;
+            loaded.EndInit();
+            loaded.Freeze();
+            image = loaded;
+            return LogoProblem.None;
         }
         // WIC reports damaged files as COMException (an ExternalException) or, for odd headers, OverflowException.
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or InvalidOperationException or ArgumentException or ExternalException or OverflowException)
         {
-            return null;
+            return LogoProblem.NotAnImage;
         }
     }
 }

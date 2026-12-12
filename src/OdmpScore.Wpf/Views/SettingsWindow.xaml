@@ -160,7 +160,17 @@
                                    Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Language_Changed]}"
                                    Visibility="{Binding LanguageChanged, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding LanguageHint}" />
-                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding LogoHint}" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox x:Name="LogoGroup" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Logo]}">
+                    <StackPanel>
+                        <TextBlock x:Name="LogoMessageText" TextWrapping="Wrap" Text="{Binding LogoMessage}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button x:Name="ChooseLogoButton" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Logo_Choose]}" Command="{Binding ChooseLogoCommand}" Padding="10,4" Margin="0,0,8,0" />
+                            <Button x:Name="ResetLogoButton" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Logo_Reset]}" Command="{Binding ResetLogoCommand}" Padding="10,4" />
+                        </StackPanel>
+                        <TextBlock x:Name="LogoHintText" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding LogoHint}" />
                     </StackPanel>
                 </GroupBox>
 

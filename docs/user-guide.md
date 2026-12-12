@@ -101,7 +101,11 @@ English is built in. German comes with the program (`languages\de.json`). To add
 
 *View → Colour scheme* offers Like Windows, Light, Dark, Blue night, Green, Sepia and High contrast. **Own colours …** opens an editor with every colour of the window (background, text, accent, score table, active player and so on): pick a scheme to start from, select a colour and change it with the hex field (`#RRGGBB`) or the R/G/B sliders. The main window shows every change at once. Changed colours are shown in bold; *Reset this colour* and *Reset all colours* go back to the starting scheme. A hint appears when text and background are hard to tell apart. *Export …* and *Import …* write and read a small `.json` file, to use the same colours on another board. Save keeps the colours (in `settings.json`), Cancel drops the changes.
 
-A `logo.png` (or `logo.jpg`, at most 1 MB and 2048 × 2048 pixels) in `%LOCALAPPDATA%\OdmpScore\logo` is shown in a strip at the bottom of the main window. Without one the built-in ODMP logo is shown, in light or dark ink to match the theme. A transparent PNG works best.
+**File → Settings → Logo** replaces the logo: *Choose logo …* takes a PNG or JPG and shows it at once (the picture is copied, the original stays where it is; Cancel in the settings does not undo it). *Back to built-in logo* removes it again. The logo is shown in a strip at the bottom of the main window, at most 36 points high.
+
+Best is a wide picture of about 4:1 (like the built-in logo), for example 520 × 128 pixels, as PNG with a transparent background; twice the displayed size keeps it sharp on high-resolution screens. Use a colour that reads on light and dark colour schemes. At most 1 MB and 2048 × 2048 pixels. Without an own logo the built-in ODMP logo is shown, in light or dark ink to match the theme.
+
+The file is `logo.png` (or `logo.jpg`) in `%LOCALAPPDATA%\OdmpScore\logo`; it can also be put there by hand and applies after the next start.
 
 ## Updates
 
