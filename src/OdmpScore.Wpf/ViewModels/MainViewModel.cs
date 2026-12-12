@@ -458,6 +458,13 @@ public sealed class MainViewModel : ObservableObject
 
     private IRelayCommand? _openColorEditorCommand;
 
+    /// <summary>The menu item "About …": opens the info dialog (set by the program).</summary>
+    public Action? OpenAbout { get; set; }
+
+    public IRelayCommand OpenAboutCommand => _openAboutCommand ??= new RelayCommand(() => OpenAbout?.Invoke());
+
+    private IRelayCommand? _openAboutCommand;
+
     private void NotifyThemeFlags()
     {
         OnPropertyChanged(nameof(IsThemeSystem));

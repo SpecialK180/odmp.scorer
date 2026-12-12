@@ -174,6 +174,7 @@ public partial class App : Application
                 ApplyCurrentTheme();
             }
         };
+        viewModel.OpenAbout = () => new Views.AboutWindow(services.Paths.Root) { Owner = MainWindow }.ShowDialog();
         viewModel.OpenColorEditor = () =>
         {
             // Starts from the own colours, or from the scheme in use now.

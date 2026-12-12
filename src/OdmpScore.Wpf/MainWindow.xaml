@@ -503,6 +503,9 @@
                     <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[FontSize_Large]}" Command="{Binding SetFontSizeCommand}" CommandParameter="{x:Static storage:FontSizeStep.Large}" IsChecked="{Binding IsFontLarge, Mode=OneWay}" />
                 </MenuItem>
             </MenuItem>
+            <MenuItem Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Help]}">
+                <MenuItem x:Name="AboutMenuItem" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Menu_Help_About]}" Command="{Binding OpenAboutCommand}" />
+            </MenuItem>
         </Menu>
 
         <!-- Debug line (off by default) and hints button; independent of the key bar. -->

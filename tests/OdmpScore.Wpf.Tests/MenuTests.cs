@@ -17,6 +17,7 @@ public class MenuTests
         "BackupMenuItem",
         "RestoreMenuItem",
         "ExitMenuItem",
+        "AboutMenuItem",
         "UndoMenuItem",
         "BustMenuItem",
         "SaveCsvMenuItem",
@@ -151,7 +152,7 @@ public class MenuTests
             }
 
             var menu = (Menu)window.FindName("MainMenu");
-            Assert.Equal(3, menu.Items.Count);
+            Assert.Equal(4, menu.Items.Count);
         });
     }
 

@@ -100,6 +100,23 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Menu.File" xml:space="preserve"><value>_File</value></data>
   <data name="Menu.File.Settings" xml:space="preserve"><value>_Settings …</value></data>
   <data name="Menu.File.Exit" xml:space="preserve"><value>_Exit</value></data>
+  <data name="Menu.Help" xml:space="preserve"><value>_Help</value></data>
+  <data name="Menu.Help.About" xml:space="preserve"><value>_About …</value></data>
+  <data name="About.Title" xml:space="preserve"><value>About OdmpScore</value></data>
+  <data name="About.Tagline" xml:space="preserve"><value>Dart scorer for steel-dart X01 matches with ODMP sending</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="About.Protocol" xml:space="preserve"><value>Protocol</value></data>
+  <data name="About.Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="About.Repository" xml:space="preserve"><value>Source code</value></data>
+  <data name="About.Releases" xml:space="preserve"><value>Releases</value></data>
+  <data name="About.License" xml:space="preserve"><value>License</value></data>
+  <data name="About.LicenseValue" xml:space="preserve"><value>MIT</value></data>
+  <data name="About.DataFolder" xml:space="preserve"><value>Data folder</value></data>
+  <data name="About.Updater" xml:space="preserve"><value>Updates</value></data>
+  <data name="About.UpdaterValue" xml:space="preserve"><value>Velopack, from GitHub Releases</value></data>
+  <data name="About.Copyright" xml:space="preserve"><value>© 2026 ODMP Scorer contributors</value></data>
+  <data name="About.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="About.Copy" xml:space="preserve"><value>Copy info</value></data>
   <data name="Rule.Straight" xml:space="preserve"><value>Straight</value></data>
   <data name="Rule.Double" xml:space="preserve"><value>Double</value></data>
   <data name="Rule.Master" xml:space="preserve"><value>Master</value></data>
