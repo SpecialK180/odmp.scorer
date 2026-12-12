@@ -107,6 +107,14 @@ Best is a wide picture of about 4:1 (like the built-in logo), for example 520 ×
 
 The file is `logo.png` (or `logo.jpg`) in `%LOCALAPPDATA%\OdmpScore\logo`; it can also be put there by hand and applies after the next start.
 
+## Sharing settings over the home network
+
+Several boards can take over the same settings. On the **Home network** group of the settings, enter the same **passphrase** (at least 4 characters) on every board and tick *Accept settings and colours from other boards* on those that should listen. On the board where you made the settings, click **Send settings to the home network**: every board with the same passphrase that accepts settings takes them over at once and shows a note in the status line. A new language applies there after a restart.
+
+What is sent: the rule defaults, the input options (impossible scores, pause of the computer, CSV auto-save on or off), the display (colour scheme, own colours, text size, which zones and statistics are shown), the language and the shortcuts. The values in the open settings window are sent, so you do not have to save first; the colours are the ones in use. What stays on each computer: address and token of the receiver, device name, time zone, folders, logo, full screen and the debug line.
+
+How it works and what to know: the settings travel as one signed UDP message to port 45454 on the local network (a broadcast, nothing goes to the internet). The passphrase is never sent; a message signed with another passphrase, a changed or an old message is ignored. Boards that do not tick *Accept settings* never change. While the settings window is open on a board, incoming settings are not applied there. The first start may ask Windows to allow the program in the firewall; allow it for the private network. Some routers and WLAN repeaters block broadcasts between WLAN and cable (client isolation); then the boards do not see each other.
+
 ## Updates
 
 See [development.md](development.md#updates-on-the-boards-velopack) for installing, publishing and configuring updates.

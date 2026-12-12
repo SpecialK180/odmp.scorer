@@ -734,6 +734,34 @@ public sealed class MainViewModel : ObservableObject
         Layout = LayoutPlan.For(_players.Length, _zones);
     }
 
+    /// <summary>
+    /// Takes over display settings that came from another board: colour scheme and own colours, text size, zones, checkout paths and
+    /// the figures of the statistics. Full screen and the debug line are local and stay as they are.
+    /// </summary>
+    public void ApplySharedDisplay(DisplaySettings display)
+    {
+        ArgumentNullException.ThrowIfNull(display);
+        _customBase = display.CustomBase;
+        _customColors = display.CustomColors;
+        OnPropertyChanged(nameof(CustomColors));
+        OnPropertyChanged(nameof(CustomBase));
+        Theme = display.Theme;
+        FontSize = display.FontSize;
+        ShowLeftStatistics = display.ShowStatistics;
+        ShowRightStatistics = display.ShowStatistics;
+        ShowScoreTable = display.ShowScoreTable;
+        ShowFooter = display.ShowSyncStatus;
+        ShowCheckoutPaths = display.ShowCheckoutPaths;
+        var keys = display.StatisticKeys ?? StatisticsCatalog.Defaults;
+        foreach (var choice in StatisticChoices)
+        {
+            choice.IsSelected = keys.Contains(choice.Key);
+        }
+
+        NotifyThemeFlags();
+        DisplayChanged();
+    }
+
     /// <summary>The display settings as they are now (what is saved).</summary>
     public DisplaySettings ToDisplaySettings() => new(
         _fontSize,

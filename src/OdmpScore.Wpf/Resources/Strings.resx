@@ -247,6 +247,18 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Statistics.None" xml:space="preserve"><value>None</value></data>
   <data name="Match.LegsInSet" xml:space="preserve"><value>Legs {0}</value></data>
   <data name="Settings.Group.Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Settings.Group.Network" xml:space="preserve"><value>Home network</value></data>
+  <data name="Settings.Net.Passphrase" xml:space="preserve"><value>Network passphrase (the same on all boards)</value></data>
+  <data name="Settings.Net.Receive" xml:space="preserve"><value>Accept settings and colours from other boards</value></data>
+  <data name="Settings.Net.Send" xml:space="preserve"><value>Send settings to the home network</value></data>
+  <data name="Settings.Net.Hint" xml:space="preserve"><value>What is sent: the rules, the input options, the display (colour scheme, own colours, text size, zones), the language and the shortcuts, as they stand in this window; the colours from the View menu apply at once. Address, token, device name, folders and logo stay with each computer. Only boards with the same passphrase that accept settings react; the passphrase itself is never sent.</value></data>
+  <data name="Settings.Net.Sent" xml:space="preserve"><value>Settings sent to {0} network(s). Boards with the same passphrase take them over now. On this computer they apply only after "Save".</value></data>
+  <data name="Settings.Net.NothingSent" xml:space="preserve"><value>Nothing was sent: no network found.</value></data>
+  <data name="Settings.Net.NeedPassphrase" xml:space="preserve"><value>To send, enter a passphrase of at least {0} characters first.</value></data>
+  <data name="Settings.Net.Unavailable" xml:space="preserve"><value>Sending is not available here.</value></data>
+  <data name="Settings.Error.Passphrase" xml:space="preserve"><value>The passphrase needs at least {0} characters.</value></data>
+  <data name="Settings.Net.Received" xml:space="preserve"><value>Settings taken over from {0}.</value></data>
+  <data name="Settings.Net.ReceivedRestart" xml:space="preserve"><value>Settings taken over from {0}. The new language applies after a restart.</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Look for updates and install them automatically</value></data>
   <data name="Settings.AutoUpdate.Hint" xml:space="preserve"><value>Applies after the next start. An update is downloaded in the background and installed when the program ends. Unchecked, the installed version stays until you replace it yourself.</value></data>
   <data name="Settings.Group.Language" xml:space="preserve"><value>Language</value></data>

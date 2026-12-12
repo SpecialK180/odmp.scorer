@@ -97,8 +97,16 @@ public static class SettingsSanitizer
             sharedStats = null;
         }
 
+        var passphrase = string.IsNullOrWhiteSpace(s.SyncPassphrase) ? null : Clean(s.SyncPassphrase, 64);
+        if (passphrase is not null && !SettingsSharing.IsUsablePassphrase(passphrase))
+        {
+            problems.Add(new SettingsProblem("sync_passphrase", $"The network passphrase needs at least {SettingsSharing.MinPassphraseLength} characters; settings are neither sent nor received."));
+            passphrase = null;
+        }
+
         var cleaned = s with
         {
+            SyncPassphrase = passphrase,
             SharedStatsDirectory = sharedStats,
             UpdateUrl = updateUrl,
             UpdateChannel = updateChannel,

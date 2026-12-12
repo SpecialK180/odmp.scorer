@@ -204,6 +204,17 @@
                     </StackPanel>
                 </GroupBox>
 
+                <GroupBox x:Name="NetworkGroup" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Network]}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Net_Passphrase]}" />
+                        <TextBox x:Name="SyncPassphraseBox" Text="{Binding SyncPassphrase, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" />
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[SyncPassphrase], FallbackValue=''}" />
+                        <CheckBox x:Name="SyncReceiveBox" Margin="0,4,0,0" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Net_Receive]}" IsChecked="{Binding SyncReceive}" />
+                        <Button x:Name="SendToNetworkButton" Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Net_Send]}" Command="{Binding SendToNetworkCommand}" HorizontalAlignment="Left" Padding="10,4" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Net_Hint]}" />
+                    </StackPanel>
+                </GroupBox>
+
                 <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Storage]}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_History]}" />

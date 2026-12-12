@@ -49,6 +49,10 @@ public sealed class SettingsViewModel : ObservableObject
     private string _status = string.Empty;
     private bool _isTesting;
     private string _logoMessage;
+    private bool _syncReceive;
+    private string _syncPassphrase;
+    private bool _isSending;
+    private readonly AsyncRelayCommand _sendCommand;
     private IReadOnlyDictionary<string, string> _errors = new Dictionary<string, string>();
 
     public SettingsViewModel(AppServices services, Action? close = null)
@@ -86,6 +90,9 @@ public sealed class SettingsViewModel : ObservableObject
         _language = s.Language ?? string.Empty;
         _updateUrl = AppSettings.ResolveUpdateUrl(s.UpdateUrl);
         _updateChannel = s.UpdateChannel ?? string.Empty;
+        _syncReceive = s.SyncReceive;
+        _syncPassphrase = s.SyncPassphrase ?? string.Empty;
+        _sendCommand = new AsyncRelayCommand(SendToNetworkAsync, () => !_isSending);
         LanguageChoices = [new(string.Empty, Strings.Get("Settings.Language.Auto")), .. Strings.Available.Select(l => new Choice<string>(l.Code, l.Name))];
         LanguageHint = Strings.Format("Settings.Language.Hint", services.Paths.LanguageDirectory);
         LogoHint = Strings.Get("Settings.Logo.Hint");
@@ -321,6 +328,26 @@ public sealed class SettingsViewModel : ObservableObject
         set => Set(ref _updateChannel, value);
     }
 
+    /// <summary>Whether settings that other boards send over the home network are taken over.</summary>
+    public bool SyncReceive
+    {
+        get => _syncReceive;
+        set => Set(ref _syncReceive, value);
+    }
+
+    /// <summary>The passphrase the boards of the home network share (signs the messages; never sent).</summary>
+    public string SyncPassphrase
+    {
+        get => _syncPassphrase;
+        set => Set(ref _syncPassphrase, value ?? string.Empty);
+    }
+
+    /// <summary>Sends settings to the network (set by the program): the settings, the passphrase; returns how many networks it went to.</summary>
+    public Func<SharedSettings, string, Task<int>>? SendToNetwork { get; set; }
+
+    /// <summary>"Einstellungen ans Heimnetzwerk senden": sends what is typed here, plus the colours in use.</summary>
+    public IAsyncRelayCommand SendToNetworkCommand => _sendCommand;
+
     /// <summary>Whether this program was installed by the setup; only such an installation looks for updates.</summary>
     public bool IsInstalled { get; init; } = Updates.InstallLocation.IsInstalled();
 
@@ -456,6 +483,11 @@ public sealed class SettingsViewModel : ObservableObject
             errors[nameof(UpdateChannel)] = Strings.Get("Settings.Error.UpdateChannel");
         }
 
+        if (!string.IsNullOrWhiteSpace(_syncPassphrase) && !SettingsSharing.IsUsablePassphrase(_syncPassphrase))
+        {
+            errors[nameof(SyncPassphrase)] = Strings.Format("Settings.Error.Passphrase", SettingsSharing.MinPassphraseLength);
+        }
+
         if (!Shortcuts.Validate())
         {
             errors[nameof(Shortcuts)] = Strings.Get("Settings.Tab.Shortcuts");
@@ -537,7 +569,44 @@ public sealed class SettingsViewModel : ObservableObject
             AutoUpdate = _autoUpdate,
             UpdateUrl = AppSettings.ResolveUpdateUrl(_updateUrl) is var url && url != AppSettings.DefaultUpdateUrl ? url : null,
             UpdateChannel = string.IsNullOrWhiteSpace(_updateChannel) ? null : _updateChannel.Trim(),
+            SyncReceive = _syncReceive,
+            SyncPassphrase = string.IsNullOrWhiteSpace(_syncPassphrase) ? null : _syncPassphrase.Trim(),
         };
+    }
+
+    /// <summary>Sends the values of this dialog (not yet saved) and the colours in use to the other boards.</summary>
+    public async Task SendToNetworkAsync()
+    {
+        if (SendToNetwork is null)
+        {
+            Status = Strings.Get("Settings.Net.Unavailable");
+            return;
+        }
+
+        if (!SettingsSharing.IsUsablePassphrase(_syncPassphrase))
+        {
+            Status = Strings.Format("Settings.Net.NeedPassphrase", SettingsSharing.MinPassphraseLength);
+            return;
+        }
+
+        if (Validate().Count > 0)
+        {
+            Status = Strings.Get("Settings.Status.Invalid");
+            return;
+        }
+
+        _isSending = true;
+        _sendCommand.NotifyCanExecuteChanged();
+        try
+        {
+            var sent = await SendToNetwork(SettingsSharing.From(ToSettings()), _syncPassphrase.Trim()).ConfigureAwait(true);
+            Status = sent > 0 ? Strings.Format("Settings.Net.Sent", sent) : Strings.Get("Settings.Net.NothingSent");
+        }
+        finally
+        {
+            _isSending = false;
+            _sendCommand.NotifyCanExecuteChanged();
+        }
     }
 
     /// <summary>"Verbindung testen": reads the capabilities with the address and token as typed (the saved token if none is typed).</summary>

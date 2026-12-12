@@ -17,6 +17,9 @@ public partial class App : Application
     private System.Windows.Media.ImageSource? _ownLogo;
     private Action? _stopSync;
     private UpdateCoordinator? _updates;
+    private Func<SharedSettings, string, Task<int>>? _sendSettings;
+    private Action? _stopSettingsSync;
+    private bool _settingsDialogOpen;
     private DateTimeOffset _lastErrorShown = DateTimeOffset.MinValue;
 
     /// <summary>Where errors nobody handled are written; set by <see cref="Program"/>.</summary>
@@ -192,6 +195,7 @@ public partial class App : Application
         };
 
         ApplyCurrentTheme();
+        StartSettingsSharing(services, viewModel);
         var status = new SyncStatusViewModel(services);
         viewModel.SetSync(status);
         var pump = new SyncPump(services);
@@ -291,23 +295,74 @@ public partial class App : Application
         }
     }
 
+    // Settings of the other boards arrive over the home network (UDP, signed with the shared passphrase). They are not applied while the
+    // settings dialog is open, so the dialog does not overwrite them with older values when it is saved.
+    private void StartSettingsSharing(AppServices services, MainViewModel viewModel)
+    {
+        var sync = new SettingsSyncService(
+            SettingsSyncService.DefaultPort,
+            () => services.Settings.SyncPassphrase,
+            () => services.Settings.SyncReceive,
+            () => services.Device,
+            (shared, sender) => Dispatcher.BeginInvoke(() => TakeOverSettings(services, viewModel, shared, sender)),
+            log: text => Log?.Info(text));
+        _sendSettings = (shared, passphrase) => sync.SendAsync(shared, passphrase);
+        _stopSettingsSync = sync.Dispose;
+        if (!sync.Start())
+        {
+            Log?.Info("Settings sharing is not available (the port could not be opened).");
+        }
+    }
+
+    private void TakeOverSettings(AppServices services, MainViewModel viewModel, SharedSettings shared, string sender)
+    {
+        if (_settingsDialogOpen)
+        {
+            Log?.Info($"Settings from '{sender}' were not taken over: the settings dialog is open.");
+            return;
+        }
+
+        var before = services.Settings;
+        var updated = SettingsSharing.Apply(before, shared);
+        if (!services.UpdateSettings(updated).IsSaved)
+        {
+            Log?.Info($"Settings from '{sender}' could not be saved.");
+            return;
+        }
+
+        viewModel.ApplySharedDisplay(services.Settings.DisplayOptions);
+        viewModel.ShowFunctionKeys(services.Settings.ShortcutList);
+        var languageChanged = !string.Equals(before.Language, services.Settings.Language, StringComparison.Ordinal);
+        viewModel.StatusText = Strings.Format(languageChanged ? "Settings.Net.ReceivedRestart" : "Settings.Net.Received", sender);
+        Log?.Info($"Settings taken over from '{sender}'.");
+    }
+
     private void OpenSettings(AppServices services)
     {
         var dialog = new Views.SettingsWindow(new SettingsViewModel(services, null)) { Owner = MainWindow };
         if (dialog.DataContext is SettingsViewModel vm)
         {
             vm.Closing += (_, _) => dialog.Close();
-        }
             vm.LogoChanged = () => ReloadLogo(services);
+            vm.SendToNetwork = (shared, passphrase) => _sendSettings?.Invoke(shared, passphrase) ?? Task.FromResult(0);
+        }
 
-        dialog.ShowDialog();
+        _settingsDialogOpen = true;
+        try
+        {
+            dialog.ShowDialog();
+        }
+        finally
+        {
+            _settingsDialogOpen = false;
+        }
+
         if (dialog.DataContext is SettingsViewModel { Saved: true, RestartNeeded: true })
         {
             MessageBox.Show(Strings.Get("Settings.Restart.Message"), Strings.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
-    protected override void OnExit(ExitEventArgs e)
     /// <summary>Shows the logo of the operator again after it was replaced or removed (the built-in one if none is left).</summary>
     private void ReloadLogo(AppServices services)
     {
@@ -318,8 +373,10 @@ public partial class App : Application
         }
     }
 
+    protected override void OnExit(ExitEventArgs e)
     {
         _stopSync?.Invoke();
+        _stopSettingsSync?.Invoke();
         _services?.Dispose();
         _updates?.ApplyOnExit();
         base.OnExit(e);

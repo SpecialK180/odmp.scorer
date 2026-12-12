@@ -88,7 +88,9 @@ public sealed record AppSettings(
     string? UpdateUrl = null,
     string? UpdateChannel = null,
     bool AutoUpdate = true,
-    string? SharedStatsDirectory = null)
+    string? SharedStatsDirectory = null,
+    bool SyncReceive = false,
+    string? SyncPassphrase = null)
 {
     /// <summary>
     /// The state of the list of keys a file is written with: 1 = it knows the keys of "Wiederherstellen". A saved list of an older file
