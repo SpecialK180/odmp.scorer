@@ -15,7 +15,7 @@ A Windows dart scorer for steel-dart X01 matches. It records matches live and se
 - **Computer opponent** with 12 levels (leg average 20 to 130), driven by a realistic dartboard and scatter model.
 - **Live statistics:** average, first 9, tons, high visit, high out, best leg, keep/break and more, plus a match summary, a match history and player statistics over many matches.
 - **Reliable sending:** persistent, ordered outbox with retry and back-off, crash recovery, capability negotiation with the receiver, and a local validator that checks every message before it is queued.
-- **Player and fixture integration:** name suggestions and ids from the receiver's player list, creating players where the receiver allows it, taking over fixtures.
+- **Player and scheduled match integration:** name suggestions and ids from the receiver's player list, creating players where the receiver allows it, taking over scheduled matches.
 - **CSV backup** of every match (lossless, can be re-imported and sent later), backup and restore of settings and history, optional custom logo.
 - **Interface languages:** English (built in) and German; add your own language with a simple JSON file.
 - **Automatic updates** from GitHub Releases through [Velopack](https://velopack.io), on by default and switchable in the settings.

@@ -317,7 +317,7 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.True(errors.ContainsKey("MaxLegs") || errors.ContainsKey("StartScore"));
         vm.StartScore = "501";
-        vm.LegsToWin = "2";
+        vm.LegsToWin = "3";
         vm.MaxLegs = string.Empty;
         vm.SetsToWin = string.Empty;
         Assert.True(vm.Validate().ContainsKey("MaxRounds"));

@@ -75,7 +75,7 @@ public sealed class SettingsViewModel : ObservableObject
         _out = rules.Out;
         _bull = rules.Bull;
         _format = rules.Format;
-        _legsToWin = Text(rules.LegsToWin);
+        _legsToWin = LegsInput.ToText(rules.Format, rules.LegsToWin);
         _maxLegs = Text(rules.MaxLegs);
         _setsToWin = Text(rules.SetsToWin);
         _maxRounds = Text(rules.MaxRounds);
@@ -197,7 +197,15 @@ public sealed class SettingsViewModel : ObservableObject
     public MatchFormat Format
     {
         get => _format;
-        set => Set(ref _format, value);
+        set
+        {
+            var old = _format;
+            if (Set(ref _format, value))
+            {
+                // The same legs to win stay: Best of 5 becomes First to 3.
+                LegsToWin = LegsInput.Convert(_legsToWin, old, value);
+            }
+        }
     }
 
     public string LegsToWin
@@ -430,7 +438,11 @@ public sealed class SettingsViewModel : ObservableObject
         }
 
         var start = Number(_startScore, nameof(StartScore), errors);
-        var legs = Number(_legsToWin, nameof(LegsToWin), errors);
+        var legs = Number(_legsToWin, nameof(LegsToWin), errors) is null ? null : LegsInput.ToLegsToWin(_format, _legsToWin);
+        if (legs is null && !errors.ContainsKey(nameof(LegsToWin)))
+        {
+            errors[nameof(LegsToWin)] = Strings.Get("Settings.Error.BestOfOdd");
+        }
         var maxLegs = Optional(_maxLegs, nameof(MaxLegs), errors);
         var sets = Optional(_setsToWin, nameof(SetsToWin), errors);
         var rounds = Optional(_maxRounds, nameof(MaxRounds), errors);
@@ -553,7 +565,7 @@ public sealed class SettingsViewModel : ObservableObject
                 _out,
                 _bull,
                 _format,
-                Parse(_legsToWin) ?? 2,
+                LegsInput.ToLegsToWin(_format, _legsToWin) ?? 2,
                 Parse(_maxLegs),
                 Parse(_setsToWin),
                 Parse(_maxRounds),
@@ -689,15 +701,19 @@ public sealed class SettingsViewModel : ObservableObject
 
     // --- Helpers ---
 
-    private void Set<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    private bool Set<T>(ref T field, T value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
     {
-        if (SetProperty(ref field, value, name))
+        if (!SetProperty(ref field, value, name))
         {
-            if (_errors.ContainsKey(name!))
-            {
-                Errors = _errors.Where(e => e.Key != name).ToDictionary(e => e.Key, e => e.Value);
-            }
+            return false;
         }
+
+        if (_errors.ContainsKey(name!))
+        {
+            Errors = _errors.Where(e => e.Key != name).ToDictionary(e => e.Key, e => e.Value);
+        }
+
+        return true;
     }
 
     private static string Text(int? number) => number?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;

@@ -176,7 +176,7 @@ public sealed class NewGameViewModel : ObservableObject
         _bull = Pick(BullChoices, defaults.Bull);
         _format = defaults.Format;
         _startScore = (_caps.Rules.StartScores is { Count: > 0 } scores && !scores.Contains(defaults.StartScore) ? scores[0] : defaults.StartScore).ToString(CultureInfo.InvariantCulture);
-        _legsToWin = defaults.LegsToWin.ToString(CultureInfo.InvariantCulture);
+        _legsToWin = LegsInput.ToText(defaults.Format, defaults.LegsToWin);
         _maxLegs = _caps.Rules.MaxLegs ? Text(defaults.MaxLegs) : string.Empty;
         _setsToWin = _caps.Rules.Sets ? Text(defaults.SetsToWin) : string.Empty;
         _maxRounds = _caps.Rules.MaxRounds ? Text(defaults.MaxRounds) : string.Empty;
@@ -294,7 +294,15 @@ public sealed class NewGameViewModel : ObservableObject
     public MatchFormat Format
     {
         get => _format;
-        set => SetProperty(ref _format, value);
+        set
+        {
+            var old = _format;
+            if (SetProperty(ref _format, value))
+            {
+                // The same legs to win stay: Best of 5 becomes First to 3.
+                LegsToWin = LegsInput.Convert(_legsToWin, old, value);
+            }
+        }
     }
 
     public string StartScore
@@ -610,7 +618,7 @@ public sealed class NewGameViewModel : ObservableObject
         var count = errors.Count;
 
         var start = Int(_startScore);
-        var legs = Int(_legsToWin);
+        var legs = LegsInput.ToLegsToWin(_format, _legsToWin);
         if (start is null)
         {
             errors.Add(Strings.Get("NewGame.Error.StartScore"));
@@ -703,7 +711,7 @@ public sealed class NewGameViewModel : ObservableObject
         Bull = Pick(BullChoices, r.Bull);
         Format = r.Format;
         StartScore = r.StartScore.ToString(CultureInfo.InvariantCulture);
-        LegsToWin = r.LegsToWin.ToString(CultureInfo.InvariantCulture);
+        LegsToWin = LegsInput.ToText(r.Format, r.LegsToWin);
         MaxLegs = Text(r.MaxLegs);
         SetsToWin = Text(r.SetsToWin);
         MaxRounds = Text(r.MaxRounds);

@@ -8,7 +8,7 @@ The scorer sends to any receiver that implements ODMP 1.0. The receiver identifi
 
 1. **Get the two values from the receiver's operator:** the base address of the ODMP interface (for example `https://example.org/odmp/`) and the token. The scorer appends `v1/...` to the address itself, so enter the base address only.
 2. **Open File → Settings** and enter the address and the token. The token field is write-only: once saved it is never shown again.
-3. **Press "Test connection".** The scorer calls `GET v1/capabilities` with the typed values. On success it shows the protocol version and what the receiver accepts (detail levels, players per side, player and fixture lists, creating players). The match dialog is then limited to what the receiver accepts.
+3. **Press "Test connection".** The scorer calls `GET v1/capabilities` with the typed values. On success it shows the protocol version and what the receiver accepts (detail levels, players per side, player and scheduled match lists, creating players). The match dialog is then limited to what the receiver accepts.
 4. **Save.** From now on every change of a match is queued and sent in order. The footer shows online/offline and the number of waiting messages.
 
 How the token is used:
@@ -45,7 +45,7 @@ The data lives in `%LOCALAPPDATA%\OdmpScore\` (`settings.json`, `token.bin`, `se
 
 ## Operation
 
-- **New match** (Ctrl+N): 2–3 sides, each human or computer (level 1–12), rules, optionally a fixture. Then choose the starter (keys 1–3 or the button).
+- **New match** (Ctrl+N): 2–3 sides, each human or computer (level 1–12), rules, optionally a scheduled match. Then choose the starter (keys 1–3 or the button).
 - **Input:** a number (`60`) or an expression (`T19+D19+19`), Enter confirms. Esc takes the last visit back. When the remaining score falls to 0 the program asks for the number of darts (keys 1–3).
 - **Editing earlier visits:** click a cell of the table or select it with Ctrl+arrows (also in earlier legs), Enter opens it, type the new number, Enter accepts, Esc cancels. Inconsistent changes are refused with a reason.
 - **Changing the starter:** at the beginning of every leg (as long as nothing has been thrown) a click on the input cell of the player who should start is enough.
