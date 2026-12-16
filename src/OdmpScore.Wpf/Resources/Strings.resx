@@ -133,11 +133,8 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Settings.TokenNew" xml:space="preserve"><value>A new token will be saved</value></data>
   <data name="Settings.TokenSaved" xml:space="preserve"><value>Token saved (not shown)</value></data>
   <data name="Settings.TokenNone" xml:space="preserve"><value>No token saved</value></data>
-  <data name="Settings.TokenHint" xml:space="preserve"><value>Leave empty to keep the saved token.</value></data>
   <data name="Settings.Device" xml:space="preserve"><value>Device name (board)</value></data>
-  <data name="Settings.DeviceHint" xml:space="preserve"><value>Empty: computer name</value></data>
   <data name="Settings.TimeZone" xml:space="preserve"><value>Time zone</value></data>
-  <data name="Settings.TimeZoneHint" xml:space="preserve"><value>Empty: time zone of this computer</value></data>
   <data name="Settings.Test" xml:space="preserve"><value>Test connection</value></data>
   <data name="Settings.Group.Rules" xml:space="preserve"><value>Rules for new matches</value></data>
   <data name="Settings.StartScore" xml:space="preserve"><value>Start score</value></data>
@@ -160,16 +157,16 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Settings.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Settings.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Settings.Error.Url" xml:space="preserve"><value>The address must start with https://.</value></data>
-  <data name="Settings.Error.Device" xml:space="preserve"><value>The device name has at most 40 characters and no control characters.</value></data>
+  <data name="Settings.Error.Device" xml:space="preserve"><value>At most 40 characters, no control characters.</value></data>
   <data name="Settings.Error.TimeZone" xml:space="preserve"><value>There is no such time zone.</value></data>
-  <data name="Settings.Error.Token" xml:space="preserve"><value>The token must not contain blanks, control or special characters.</value></data>
+  <data name="Settings.Error.Token" xml:space="preserve"><value>No blanks, control or special characters.</value></data>
   <data name="Settings.Error.Number" xml:space="preserve"><value>Please enter a whole number.</value></data>
   <data name="Settings.Error.Rules" xml:space="preserve"><value>These rules do not fit together.</value></data>
   <data name="Settings.Error.Pause" xml:space="preserve"><value>The pause must be between 0 and {0} ms.</value></data>
   <data name="Settings.Error.History" xml:space="preserve"><value>The number must not be negative.</value></data>
   <data name="Settings.Error.CsvDirectory" xml:space="preserve"><value>This folder is not valid.</value></data>
   <data name="Settings.SharedStatsDirectory" xml:space="preserve"><value>Shared statistics folder (empty: this board only)</value></data>
-  <data name="Settings.SharedStatsDirectory.Hint" xml:space="preserve"><value>Every board copies its finished matches into a folder of its own (named like the device) in this folder and reads the others, so the player statistics cover all boards. Use a share or a synchronised folder; the board name must differ per board.</value></data>
+  <data name="Settings.SharedStatsDirectory.Hint" xml:space="preserve"><value>Every board stores its matches in a subfolder (named like the device) and reads the others. The device name must differ per board.</value></data>
   <data name="Settings.Error.SharedStatsDirectory" xml:space="preserve"><value>Enter a full path of a folder, for example \\server\darts or D:\Darts.</value></data>
   <data name="Settings.Status.Invalid" xml:space="preserve"><value>Please correct the marked entries.</value></data>
   <data name="Settings.Status.Saved" xml:space="preserve"><value>Saved.</value></data>
@@ -251,27 +248,26 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Settings.Net.Passphrase" xml:space="preserve"><value>Network passphrase (the same on all boards)</value></data>
   <data name="Settings.Net.Receive" xml:space="preserve"><value>Accept settings and colours from other boards</value></data>
   <data name="Settings.Net.Send" xml:space="preserve"><value>Send settings to the home network</value></data>
-  <data name="Settings.Net.Hint" xml:space="preserve"><value>What is sent: the rules, the input options, the display (colour scheme, own colours, text size, zones), the language and the shortcuts, as they stand in this window; the colours from the View menu apply at once. Address, token, device name, folders and logo stay with each computer. Only boards with the same passphrase that accept settings react; the passphrase itself is never sent.</value></data>
-  <data name="Settings.Net.Sent" xml:space="preserve"><value>Settings sent to {0} network(s). Boards with the same passphrase take them over now. On this computer they apply only after "Save".</value></data>
-  <data name="Settings.Net.NothingSent" xml:space="preserve"><value>Nothing was sent: no network found.</value></data>
+  <data name="Settings.Net.Hint" xml:space="preserve"><value>Boards with the same passphrase and receiving turned on get the rules, input, display, language and shortcuts. Address, token, device name, folders, logo and passphrase stay local.</value></data>
+  <data name="Settings.Net.Sent" xml:space="preserve"><value>Settings sent to {0} network(s). They apply here only after “Save”.</value></data>
+  <data name="Settings.Net.NothingSent" xml:space="preserve"><value>No network found, nothing sent.</value></data>
   <data name="Settings.Net.NeedPassphrase" xml:space="preserve"><value>To send, enter a passphrase of at least {0} characters first.</value></data>
   <data name="Settings.Net.Unavailable" xml:space="preserve"><value>Sending is not available here.</value></data>
   <data name="Settings.Error.Passphrase" xml:space="preserve"><value>The passphrase needs at least {0} characters.</value></data>
   <data name="Settings.Net.Received" xml:space="preserve"><value>Settings taken over from {0}.</value></data>
   <data name="Settings.Net.ReceivedRestart" xml:space="preserve"><value>Settings taken over from {0}. The new language applies after a restart.</value></data>
   <data name="Settings.AutoUpdate" xml:space="preserve"><value>Look for updates and install them automatically</value></data>
-  <data name="Settings.AutoUpdate.Hint" xml:space="preserve"><value>Applies after the next start. An update is downloaded in the background and installed when the program ends. Unchecked, the installed version stays until you replace it yourself.</value></data>
   <data name="Settings.Group.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>Language of the interface</value></data>
   <data name="Settings.Language.Auto" xml:space="preserve"><value>Like Windows</value></data>
-  <data name="Settings.Language.Hint" xml:space="preserve"><value>Applies after the next start. More languages: put files “xx.json” in the folder {0} (template: languages\de.json next to the program).</value></data>
+  <data name="Settings.Language.Hint" xml:space="preserve"><value>More languages: put a file “xx.json” in the folder {0} (template: languages\de.json).</value></data>
   <data name="Settings.Group.Logo" xml:space="preserve"><value>Logo</value></data>
-  <data name="Settings.Logo.Hint" xml:space="preserve"><value>Best: a wide picture, about 4:1 (like the built-in logo), e.g. 520 × 128 pixels, as PNG with a transparent background. It is shown at most 36 points high at the right of the key bar; twice that many pixels keep it sharp on high-resolution screens. Use a colour that reads on light and dark colour schemes. Limits: PNG or JPG, at most 1 MB and 2048 × 2048 pixels.</value></data>
+  <data name="Settings.Logo.Hint" xml:space="preserve"><value>Wide PNG or JPG, about 4:1 (e.g. 520 × 128 pixels), with a transparent background. At most 1 MB and 2048 × 2048 pixels.</value></data>
   <data name="Settings.Logo.Choose" xml:space="preserve"><value>Choose logo …</value></data>
   <data name="Settings.Logo.Reset" xml:space="preserve"><value>Back to built-in logo</value></data>
   <data name="Settings.Logo.Filter" xml:space="preserve"><value>Pictures (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value></data>
-  <data name="Settings.Logo.Own" xml:space="preserve"><value>Your own logo is in use.</value></data>
-  <data name="Settings.Logo.BuiltIn" xml:space="preserve"><value>The built-in ODMP logo is in use.</value></data>
+  <data name="Settings.Logo.Own" xml:space="preserve"><value>Own logo in use.</value></data>
+  <data name="Settings.Logo.BuiltIn" xml:space="preserve"><value>Built-in ODMP logo in use.</value></data>
   <data name="Settings.Logo.Replaced" xml:space="preserve"><value>Logo replaced. It is already shown in the main window.</value></data>
   <data name="Settings.Logo.NotAnImage" xml:space="preserve"><value>This file is not a usable PNG or JPG picture.</value></data>
   <data name="Settings.Logo.TooLarge" xml:space="preserve"><value>The file is larger than 1 MB.</value></data>
@@ -449,15 +445,14 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="History.Unreadable" xml:space="preserve"><value>The match could not be read: {0}</value></data>
   <data name="History.FinishOf" xml:space="preserve"><value>Checkout {0}</value></data>
   <data name="History.Rest" xml:space="preserve"><value>Left {0}</value></data>
-  <data name="Settings.Language.Changed" xml:space="preserve"><value>The new language applies after the program is restarted.</value></data>
   <data name="Settings.Restart.Message" xml:space="preserve"><value>The changes to the language or updates apply after the next start of the program.</value></data>
   <data name="Settings.UpdateUrl" xml:space="preserve"><value>Update address</value></data>
-  <data name="Settings.UpdateUrl.Hint" xml:space="preserve"><value>Where the program gets new versions: an https address or a full folder path (a network share works too). Empty: no updates. Applies after the next start.</value></data>
+  <data name="Settings.UpdateUrl.Hint" xml:space="preserve"><value>GitHub repository (default), https address or folder path. Empty: default.</value></data>
   <data name="Settings.UpdateChannel" xml:space="preserve"><value>Update channel</value></data>
-  <data name="Settings.UpdateChannel.Hint" xml:space="preserve"><value>Empty: the standard channel. A test board can enter e.g. “beta” and then gets new versions first.</value></data>
+  <data name="Settings.UpdateChannel.Hint" xml:space="preserve"><value>Empty: standard channel. Test boards can enter e.g. “beta”.</value></data>
   <data name="Settings.Error.UpdateUrl" xml:space="preserve"><value>The update address must start with https:// or be a full folder path.</value></data>
-  <data name="Settings.Error.UpdateChannel" xml:space="preserve"><value>The channel may only contain letters, digits, hyphen, underscore and dot (at most 40 characters).</value></data>
-  <data name="Settings.Update.NotInstalled" xml:space="preserve"><value>This program does not run from an installation made by the setup, so it does not look for updates.</value></data>
+  <data name="Settings.Error.UpdateChannel" xml:space="preserve"><value>Letters, digits, hyphen, underscore and dot only (at most 40 characters).</value></data>
+  <data name="Settings.Update.NotInstalled" xml:space="preserve"><value>Not running from the setup, so no updates.</value></data>
   <data name="Menu.File.Backup" xml:space="preserve"><value>Create _backup …</value></data>
   <data name="Menu.File.Restore" xml:space="preserve"><value>_Restore backup …</value></data>
   <data name="Menu.File.PlayerStats" xml:space="preserve"><value>Player _statistics …</value></data>

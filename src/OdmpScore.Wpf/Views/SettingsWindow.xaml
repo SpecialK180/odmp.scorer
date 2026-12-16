@@ -93,7 +93,6 @@
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Token]}" />
                         <PasswordBox x:Name="TokenBox" PasswordChanged="OnTokenChanged" />
                         <TextBlock Style="{StaticResource Hint}" Text="{Binding TokenInfo}" />
-                        <TextBlock Style="{StaticResource Hint}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_TokenHint]}" />
                         <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Errors[Token], FallbackValue=''}" />
 
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Device]}" />
@@ -156,9 +155,6 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Language]}" />
                         <ComboBox x:Name="LanguageBox" ItemsSource="{Binding LanguageChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Language}" />
-                        <TextBlock x:Name="LanguageChangedText" Margin="0,4,0,0" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
-                                   Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Language_Changed]}"
-                                   Visibility="{Binding LanguageChanged, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding LanguageHint}" />
                     </StackPanel>
                 </GroupBox>
@@ -177,7 +173,6 @@
                 <GroupBox Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Group_Updates]}">
                     <StackPanel>
                         <CheckBox Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_AutoUpdate]}" IsChecked="{Binding AutoUpdate}" />
-                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_AutoUpdate_Hint]}" />
 
                         <TextBlock Style="{StaticResource Label}" Text="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_UpdateUrl]}" />
                         <TextBox x:Name="UpdateUrlBox" Text="{Binding UpdateUrl, UpdateSourceTrigger=PropertyChanged}" />
