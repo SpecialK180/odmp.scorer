@@ -595,7 +595,7 @@ public sealed class NewGameViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Doubles_start_two_teams_whose_throwers_are_recorded_unless_that_is_switched_off()
+    public void Doubles_start_two_teams_whose_throwers_are_recorded_only_when_that_is_switched_on()
     {
         var vm = new NewGameViewModel(Services());
         vm.Doubles = true;
@@ -604,13 +604,13 @@ public sealed class NewGameViewModelTests : IDisposable
         var result = vm.Start()!;
 
         Assert.True(vm.ShowDoubles);
-        Assert.True(vm.RecordThrowers);
+        Assert.False(vm.RecordThrowers);
         Assert.All(result.Session.Snapshot.Sides, s => Assert.True(s.IsTeam));
         Assert.Equal<string>(["Jane Doe / Jack Sample", "John Smith / Lena Test"], [.. result.Session.Snapshot.Sides.Select(s => s.Name)]);
-        Assert.True(result.Session.RecordThrowers);
+        Assert.False(result.Session.RecordThrowers);
 
-        vm.RecordThrowers = false;
-        Assert.False(vm.Start()!.Session.RecordThrowers);
+        vm.RecordThrowers = true;
+        Assert.True(vm.Start()!.Session.RecordThrowers);
     }
 
     [Fact]

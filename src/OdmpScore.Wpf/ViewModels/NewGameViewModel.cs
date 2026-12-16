@@ -144,7 +144,7 @@ public sealed class NewGameViewModel : ObservableObject
     private string _maxRounds;
     private bool _changeStarter;
     private bool _doubles;
-    private bool _recordThrowers = true;
+    private bool _recordThrowers;
     private int _playerCount;
     private FixtureChoice? _selectedFixture;
     private MatchMetadata _metadata = new();

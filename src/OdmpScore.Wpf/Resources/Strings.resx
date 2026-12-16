@@ -430,7 +430,7 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="NewGame.Team" xml:space="preserve"><value>Team</value></data>
   <data name="NewGame.Player1" xml:space="preserve"><value>Player 1</value></data>
   <data name="NewGame.Player2" xml:space="preserve"><value>Player 2</value></data>
-  <data name="NewGame.RecordThrowers" xml:space="preserve"><value>Choose each team's first thrower at the start of every leg (scores per player)</value></data>
+  <data name="NewGame.RecordThrowers" xml:space="preserve"><value>Choose each team's first thrower at the start of every leg</value></data>
   <data name="Decision.Throwers" xml:space="preserve"><value>Who throws first for {0}?</value></data>
   <data name="Match.Thrower" xml:space="preserve"><value>Throwing: {0}</value></data>
   <data name="Hint.ThrowersPending" xml:space="preserve"><value>Choose who throws first in each team.</value></data>

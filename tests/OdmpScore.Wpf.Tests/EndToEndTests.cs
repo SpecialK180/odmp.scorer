@@ -298,6 +298,7 @@ public sealed class EndToEndTests : IDisposable
         var (vm, id) = await StartFromDialogAsync(services, d =>
         {
             d.Doubles = true;
+            d.RecordThrowers = true;
             d.Slots[0].Name = "Lena Walker";
             d.Slots[0].Partner = "Sam Spade";
             d.Slots[1].Name = "Anna Arm";

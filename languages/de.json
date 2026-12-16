@@ -404,7 +404,7 @@
     "NewGame.Team": "Team",
     "NewGame.Player1": "Spieler 1",
     "NewGame.Player2": "Spieler 2",
-    "NewGame.RecordThrowers": "Anwerfer jedes Teams bei jedem Leg bestimmen (Scores je Spieler)",
+    "NewGame.RecordThrowers": "Anwerfer jedes Teams bei jedem Leg bestimmen",
     "Decision.Throwers": "Wer wirft für {0} zuerst?",
     "Match.Thrower": "Wirft: {0}",
     "Hint.ThrowersPending": "Erst bestimmen, wer in jedem Team anwirft.",
