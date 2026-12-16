@@ -37,50 +37,6 @@
         </StackPanel>
 
         <TabControl>
-        <TabItem x:Name="ShortcutsTab" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Tab_Shortcuts]}">
-            <DockPanel DataContext="{Binding Shortcuts}" Margin="0,8,0,0">
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Add]}" Command="{Binding AddCommand}" Padding="8,4" Margin="0,0,8,0" />
-                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Reset]}" Command="{Binding ResetCommand}" Padding="8,4" />
-                </StackPanel>
-                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource ErrorText}" Text="{Binding Conflicts}" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Rows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="0,1" TextElement.FontSize="12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" MinWidth="130" />
-                                            <ColumnDefinition Width="110" />
-                                            <ColumnDefinition Width="40" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox Grid.Column="0" Padding="4,1" ItemsSource="{Binding DataContext.Actions, RelativeSource={RelativeSource AncestorType=ItemsControl}}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Action}" />
-                                        <TextBox Grid.Column="1" Margin="4,0" Padding="2,1" Text="{Binding KeyText, UpdateSourceTrigger=PropertyChanged}" />
-                                        <TextBox Grid.Column="2" Padding="2,1" HorizontalContentAlignment="Center" Text="{Binding ValueText, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button Grid.Column="3" Content="✕" Margin="4,0,0,0" Padding="6,0" MinWidth="24"
-                                                ToolTip="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Remove]}"
-                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
-                                    </Grid>
-                                    <TextBlock Foreground="#FFC62828" FontSize="11" TextWrapping="Wrap" Text="{Binding Error}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Error}" Value="">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </TabItem>
         <TabItem x:Name="GeneralTab" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Tab_General]}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
@@ -227,6 +183,50 @@
                 </GroupBox>
             </StackPanel>
         </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="ShortcutsTab" Header="{Binding Source={x:Static res:Strings.Texts}, Path=[Settings_Tab_Shortcuts]}">
+            <DockPanel DataContext="{Binding Shortcuts}" Margin="0,8,0,0">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Add]}" Command="{Binding AddCommand}" Padding="8,4" Margin="0,0,8,0" />
+                    <Button Content="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Reset]}" Command="{Binding ResetCommand}" Padding="8,4" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource ErrorText}" Text="{Binding Conflicts}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,1" TextElement.FontSize="12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" MinWidth="130" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" Padding="4,1" ItemsSource="{Binding DataContext.Actions, RelativeSource={RelativeSource AncestorType=ItemsControl}}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Action}" />
+                                        <TextBox Grid.Column="1" Margin="4,0" Padding="2,1" Text="{Binding KeyText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox Grid.Column="2" Padding="2,1" HorizontalContentAlignment="Center" Text="{Binding ValueText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="3" Content="✕" Margin="4,0,0,0" Padding="6,0" MinWidth="24"
+                                                ToolTip="{Binding Source={x:Static res:Strings.Texts}, Path=[Shortcuts_Remove]}"
+                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                    <TextBlock Foreground="#FFC62828" FontSize="11" TextWrapping="Wrap" Text="{Binding Error}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Error}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
         </TabItem>
         </TabControl>
     </DockPanel>
