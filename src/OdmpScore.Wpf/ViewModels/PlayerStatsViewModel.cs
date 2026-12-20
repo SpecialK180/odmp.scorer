@@ -54,7 +54,7 @@ public sealed record PlayerStatRow(
     DateOnly? PeriodDay = null);
 
 /// <summary>
-/// The window "Spieler-Statistik": the figures of every player over the finished matches of the history (<see cref="PlayerCareerCalculator"/>),
+/// The player statistics window: the figures of every player over the finished matches of the history (<see cref="PlayerCareerCalculator"/>),
 /// for all matches or the last 30 days or 12 months. With a shared statistics folder (<see cref="SharedHistory"/>) the matches of the other
 /// boards count too, and the table can be limited to one board. It only reads; nothing here changes a file.
 /// </summary>

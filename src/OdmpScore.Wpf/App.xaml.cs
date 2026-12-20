@@ -56,6 +56,7 @@ public partial class App : Application
             var paths = StoragePaths.ForCurrentUser(installedByUpdater: InstallLocation.IsInstalled());
             paths.MigrateLegacySettings();
             _services = AppComposition.Create(paths);
+            _services.UseBackgroundWrites();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -158,6 +159,9 @@ public partial class App : Application
         viewModel.CreateBackup = () => backup.Create();
         viewModel.RestoreBackup = () => backup.Restore();
         viewModel.ShowMessage = text => MessageBox.Show(text, Strings.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Information);
+        viewModel.PromptLegShot = (text, answer) => Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Background,
+            new Action(() => answer(MessageBox.Show(MainWindow, text, Strings.Get("App.Title"), MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.OK) == MessageBoxResult.OK)));
         viewModel.ConfirmDiscard = () => MessageBox.Show(Strings.Get("Discard.Confirm"), Strings.Get("App.Title"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
         void ApplyTheme(ThemeChoice choice, IReadOnlyDictionary<string, string>? colors, ThemeChoice colorBase)
         {
@@ -377,6 +381,7 @@ public partial class App : Application
     {
         _stopSync?.Invoke();
         _stopSettingsSync?.Invoke();
+        OdmpScore.Core.BackgroundWriter.Shared.Flush(TimeSpan.FromSeconds(5));
         _services?.Dispose();
         _updates?.ApplyOnExit();
         base.OnExit(e);

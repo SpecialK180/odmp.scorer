@@ -33,13 +33,13 @@ public sealed class SettingsNetworkTests : IDisposable
     public void The_network_options_are_saved_with_the_settings()
     {
         var vm = Vm();
-        vm.SyncPassphrase = "  heimnetz ";
+        vm.SyncPassphrase = "  homenets ";
         vm.SyncReceive = true;
 
         var settings = vm.ToSettings();
 
         Assert.True(settings.SyncReceive);
-        Assert.Equal("heimnetz", settings.SyncPassphrase);
+        Assert.Equal("homenets", settings.SyncPassphrase);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class SettingsNetworkTests : IDisposable
     {
         var vm = Vm();
         vm.StartScore = "301";
-        vm.SyncPassphrase = "heimnetz";
+        vm.SyncPassphrase = "homenets";
         SharedSettings? sent = null;
         string? usedPassphrase = null;
         vm.SendToNetwork = (shared, passphrase) =>
@@ -69,7 +69,7 @@ public sealed class SettingsNetworkTests : IDisposable
         await vm.SendToNetworkCommand.ExecuteAsync(null);
 
         Assert.Equal(301, sent!.Rules.StartScore);
-        Assert.Equal("heimnetz", usedPassphrase);
+        Assert.Equal("homenets", usedPassphrase);
         Assert.Contains("2", vm.Status);
     }
 
@@ -85,7 +85,7 @@ public sealed class SettingsNetworkTests : IDisposable
         };
 
         await vm.SendToNetworkCommand.ExecuteAsync(null);
-        vm.SyncPassphrase = "heimnetz";
+        vm.SyncPassphrase = "homenets";
         vm.StartScore = "abc";
         await vm.SendToNetworkCommand.ExecuteAsync(null);
 
@@ -96,7 +96,7 @@ public sealed class SettingsNetworkTests : IDisposable
     public async Task Nothing_found_to_send_to_is_told()
     {
         var vm = Vm();
-        vm.SyncPassphrase = "heimnetz";
+        vm.SyncPassphrase = "homenets";
         vm.SendToNetwork = (_, _) => Task.FromResult(0);
 
         await vm.SendToNetworkCommand.ExecuteAsync(null);

@@ -19,7 +19,7 @@ public sealed partial class MatchViewModel
 
     private void OnChanged(object? sender, MatchChangedEventArgs e) => Refresh();
 
-    private IReadOnlyList<ScoreRow> _completedRows = [];
+    private readonly ObservableCollection<ScoreRow> _completedRows = [];
     private ScoreRow _pendingRow = new(1, [], []);
 
     // Splits the table into the finished rounds and the round being played (see PendingRow).
@@ -28,19 +28,91 @@ public sealed partial class MatchViewModel
         var sides = snapshot.Sides.Count;
         IReadOnlyList<ScoreRow> shown = [.. Rows];
         var currentIndex = snapshot.Legs.Count - 1;
-        var showsCurrent = snapshot.CurrentLeg is not null && (_cursor?.Leg ?? currentIndex) == currentIndex;
+        var showsCurrent = snapshot.CurrentLeg is not null && ShownLegIndex(snapshot) == currentIndex;
         var current = snapshot.CurrentLeg is not null && !showsCurrent ? ScoreTable.BuildRows(snapshot.Legs[currentIndex], sides, currentIndex) : shown;
         if (snapshot.CurrentLeg is not null && current.Count > 0 && current[^1].Items!.Any(c => !c.HasVisit))
         {
             PendingRow = current[^1];
-            CompletedRows = showsCurrent ? [.. shown.Take(shown.Count - 1)] : shown;
+            SyncCompleted(showsCurrent ? [.. shown.Take(shown.Count - 1)] : shown);
+            UpdatePlaceholders(snapshot, PendingRow.Round, sides);
             return;
         }
 
         var empty = Enumerable.Range(0, sides).Select(side => new ScoreCell(string.Empty, Math.Max(currentIndex, 0), current.Count, side, false, false)).ToList();
         PendingRow = new ScoreRow(current.Count + 1, [.. empty.Select(c => c.Text)], empty);
-        CompletedRows = shown;
+        SyncCompleted(shown);
+        UpdatePlaceholders(snapshot, PendingRow.Round, sides);
     }
+
+    // Only the rows that changed are replaced, so the table does not build every row again after each visit (that made the input hang).
+    private void SyncCompleted(IReadOnlyList<ScoreRow> rows)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (i >= _completedRows.Count)
+            {
+                _completedRows.Add(rows[i]);
+            }
+            else if (!SameRow(_completedRows[i], rows[i]))
+            {
+                _completedRows[i] = rows[i];
+            }
+        }
+
+        while (_completedRows.Count > rows.Count)
+        {
+            _completedRows.RemoveAt(_completedRows.Count - 1);
+        }
+    }
+
+    private static bool SameRow(ScoreRow a, ScoreRow b) =>
+        a.Round == b.Round && a.Cells.Count == b.Cells.Count && (a.Items ?? []).SequenceEqual(b.Items ?? []);
+
+    /// <summary>How many rounds the table is drawn with before more are added: it is always filled down to a multiple of this.</summary>
+    public const int PlaceholderChunk = 30;
+
+    /// <summary>The empty rows below the round being played; they fill the table down to the round limit, or in steps of <see cref="PlaceholderChunk"/> without one.</summary>
+    public ObservableCollection<ScoreRow> PlaceholderRows { get; } = [];
+
+    // Keeps the empty rows after the pending round: only rows at the ends are added or removed.
+    private void UpdatePlaceholders(MatchSnapshot snapshot, int pendingRound, int sides)
+    {
+        var first = pendingRound + 1;
+        var target = ((pendingRound + (PlaceholderChunk / 3)) / PlaceholderChunk + 1) * PlaceholderChunk;
+        if (snapshot.Rules.MaxRounds is { } limit)
+        {
+            target = Math.Min(target, limit);
+        }
+
+        var empty = Enumerable.Repeat(string.Empty, sides).ToList();
+        while (PlaceholderRows.Count > 0 && (PlaceholderRows[^1].Round > target || PlaceholderRows[0].Round < first || PlaceholderRows[0].Cells.Count != sides))
+        {
+            if (PlaceholderRows[0].Round < first || PlaceholderRows[0].Cells.Count != sides)
+            {
+                PlaceholderRows.RemoveAt(0);
+            }
+            else
+            {
+                PlaceholderRows.RemoveAt(PlaceholderRows.Count - 1);
+            }
+        }
+
+        while (PlaceholderRows.Count > 0 && PlaceholderRows[0].Round > first)
+        {
+            PlaceholderRows.Insert(0, new ScoreRow(PlaceholderRows[0].Round - 1, empty));
+        }
+
+        var next = PlaceholderRows.Count == 0 ? first : PlaceholderRows[^1].Round + 1;
+        for (; next <= target; next++)
+        {
+            PlaceholderRows.Add(new ScoreRow(next, empty));
+        }
+    }
+
+    // While the notice at the end of a leg is open the table still shows the leg that was just won, not the empty next one.
+    private bool ShowsEndedLeg(MatchSnapshot snapshot) => _legShotText is not null && snapshot.CurrentLeg is not null && snapshot.Legs.Count >= 2;
+
+    private int ShownLegIndex(MatchSnapshot snapshot) => _cursor?.Leg ?? (ShowsEndedLeg(snapshot) ? snapshot.Legs.Count - 2 : snapshot.Legs.Count - 1);
 
     private void Refresh()
     {
@@ -49,9 +121,18 @@ public sealed partial class MatchViewModel
         if (checkoutLegs > _checkoutLegs && snapshot.Phase is MatchPhase.Running or MatchPhase.Finished)
         {
             // A leg has just been won (the last one of the match too): say so before the next one is played or the summary is shown.
-            _legShotText = MatchTexts.LegShotText(snapshot);
+            var text = MatchTexts.LegShotText(snapshot);
+            _legShotText = text;
             _com.Hold = true;
             OnPropertyChanged(nameof(HasLegShot));
+            PromptLegShot?.Invoke(text, ok =>
+            {
+                // The answer of the message box counts only while this very notice is still open.
+                if (ReferenceEquals(_legShotText, text))
+                {
+                    _ = ok ? AcceptLegShot() : CancelLegShot();
+                }
+            });
         }
         else if (checkoutLegs < _checkoutLegs || snapshot.Phase is not (MatchPhase.Running or MatchPhase.Finished))
         {
@@ -61,7 +142,9 @@ public sealed partial class MatchViewModel
         }
 
         _checkoutLegs = checkoutLegs;
-        var scores = ScoreTable.RemainingScores(snapshot);
+        var scores = ShowsEndedLeg(snapshot)
+            ? [.. snapshot.Sides.Select((side, i) => snapshot.Legs[^2].Visits.LastOrDefault(v => v.SideIndex == i)?.Remaining ?? side.StartScore ?? snapshot.Rules.StartScore)]
+            : ScoreTable.RemainingScores(snapshot);
         Remaining = [.. scores.Select(r => r.ToString(System.Globalization.CultureInfo.InvariantCulture))];
         var mini = MatchTexts.MiniLines(snapshot);
         var starter = snapshot.Phase == MatchPhase.Running && snapshot.Legs.Count > 0 ? snapshot.Legs[^1].StarterSide : -1;
@@ -84,7 +167,7 @@ public sealed partial class MatchViewModel
         Rows.Clear();
         if (snapshot.Legs.Count > 0)
         {
-            var shown = _cursor?.Leg ?? snapshot.Legs.Count - 1;
+            var shown = ShownLegIndex(snapshot);
             foreach (var row in ScoreTable.BuildRows(snapshot.Legs[shown], snapshot.Sides.Count, shown, _cursor, _editing))
             {
                 Rows.Add(row);

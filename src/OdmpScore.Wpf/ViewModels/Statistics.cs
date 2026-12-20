@@ -85,7 +85,7 @@ public static class StatisticsCatalog
         new("average", "Stat.Average", s => Number(s.Match.ThreeDartAverage), Group: StatisticGroup.Averages),
         new("leg_average", "Stat.LegAverage", s => Number(s.Leg.ThreeDartAverage), Group: StatisticGroup.Averages),
         new("first_9", "Stat.First9", s => Number(s.Match.First9Average), Group: StatisticGroup.Averages),
-        new("points_per_dart", "Stat.PointsPerDart", s => Number(s.Match.PointsPerDart, "0.000"), Group: StatisticGroup.Averages),
+        new("points_per_dart", "Stat.PointsPerDart", s => Number(s.Match.PointsPerDart), Group: StatisticGroup.Averages),
         new("checkouts", "Stat.Checkouts", s => Whole(s.Finish.Checkouts)),
         new("winning_average", "Stat.WinningAverage", s => Number(s.Finish.WinningAverage), Group: StatisticGroup.Averages),
         new("keep_percent", "Stat.Keep", s => Percent(s.Finish.KeepPercent), Group: StatisticGroup.Averages),

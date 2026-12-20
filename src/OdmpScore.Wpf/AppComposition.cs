@@ -73,6 +73,19 @@ public sealed class AppServices : IDisposable
 
     public StoragePaths Paths { get; }
 
+    /// <summary>
+    /// Where the disk writes of a running match and the messages for the receiver are done behind the game; <c>null</c> (the default,
+    /// and in the tests) does them before an input is answered. <see cref="UseBackgroundWrites"/> turns it on.
+    /// </summary>
+    public BackgroundWriter? Writer { get; private set; }
+
+    /// <summary>Makes the writes of a running match and the queueing for the receiver wait no more for the disk (see <see cref="Writer"/>).</summary>
+    public void UseBackgroundWrites()
+    {
+        Writer = BackgroundWriter.Shared;
+        Sync.Writer = Writer;
+    }
+
     public SettingsStore SettingsStore { get; }
 
     /// <summary>What the settings file was like at start (problems to show to the operator).</summary>

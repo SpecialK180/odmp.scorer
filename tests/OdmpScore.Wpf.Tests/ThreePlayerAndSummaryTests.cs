@@ -166,9 +166,9 @@ public sealed class ThreePlayerAndSummaryTests : IDisposable
         Assert.Equal("Leg 1", leg.Title);
         Assert.Equal("Jane Doe", leg.Starter);
         Assert.Equal("Jane Doe", leg.Winner);
-        Assert.Equal("1 / 0", leg.Darts);
+        Assert.Equal("1", leg.Darts);
         Assert.Equal("40", leg.Finish);
-        Assert.Equal("Darts (Jane Doe / John Smith)", summary.DartsHeader);
+        Assert.Equal("Darts", summary.DartsHeader);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class ThreePlayerAndSummaryTests : IDisposable
         Assert.Equal<string>(["Set 1 · Leg 1", "Set 2 · Leg 1"], [.. summary.Legs.Select(l => l.Title)]);
         Assert.Equal<string>(["Jane Doe", "John Smith"], [.. summary.Legs.Select(l => l.Starter)]);
         Assert.Equal<string>(["Jane Doe", "Jane Doe"], [.. summary.Legs.Select(l => l.Winner)]);
-        Assert.Equal<string>(["1 / 0", "1 / 3"], [.. summary.Legs.Select(l => l.Darts)]);
+        Assert.Equal<string>(["1", "1"], [.. summary.Legs.Select(l => l.Darts)]);
         Assert.Equal("Won by Jane Doe · 2 : 0", summary.Headline);
     }
 

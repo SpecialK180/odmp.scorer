@@ -6,7 +6,7 @@ namespace OdmpScore.Storage.Tests;
 
 public sealed class SettingsSharingTests
 {
-    private const string Pass = "heimnetz";
+    private const string Pass = "homenets";
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
     private static readonly Guid Sender = Guid.Parse("11111111-1111-1111-1111-111111111111");
     private static readonly Guid Receiver = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -201,7 +201,7 @@ public sealed class SettingsSharingTests
     [Fact]
     public void The_passphrase_setting_is_cleaned_and_a_too_short_one_is_dropped()
     {
-        var kept = SettingsSharing.IsUsablePassphrase(SettingsSanitizer.Sanitize(AppSettings.Default with { SyncPassphrase = "  heimnetz " }).Settings.SyncPassphrase);
+        var kept = SettingsSharing.IsUsablePassphrase(SettingsSanitizer.Sanitize(AppSettings.Default with { SyncPassphrase = "  homenets " }).Settings.SyncPassphrase);
         var (dropped, problems) = SettingsSanitizer.Sanitize(AppSettings.Default with { SyncPassphrase = "ab" });
 
         Assert.True(kept);

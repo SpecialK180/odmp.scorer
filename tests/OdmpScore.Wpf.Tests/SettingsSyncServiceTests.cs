@@ -8,7 +8,7 @@ namespace OdmpScore.Wpf.Tests;
 // Real UDP on the loopback address, with an own port for each test; nothing leaves the computer.
 public sealed class SettingsSyncServiceTests : IDisposable
 {
-    private const string Pass = "heimnetz";
+    private const string Pass = "homenets";
     private readonly List<SettingsSyncService> _created = [];
 
     public void Dispose()

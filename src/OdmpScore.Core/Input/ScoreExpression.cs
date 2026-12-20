@@ -53,15 +53,14 @@ public readonly struct ScoreParseResult
 /// <summary>
 /// A visit score entered as a total (<c>60</c>) or as a sum of dart terms (<c>T19+D19+19</c>).
 /// Grammar: <c>expr = term ('+' term)*</c>; a term is <c>S?n</c>, <c>Dn</c>, <c>Tn</c>
-/// (n = 1–20), <c>Bull</c>, <c>B</c> or <c>25</c>; case-insensitive, spaces allowed.
-/// A single plain integer 0–180 is the visit total itself. Within a sum a bare number is a single
-/// (1–20 or 25), and <c>0</c> is a missed dart. The parser does not know the match rules: <c>Bull</c>
-/// is always 50 and <c>25</c> always 25.
+/// (n = 1–20), <c>Bull</c>, <c>B</c> or a bare number; case-insensitive, spaces allowed, any number of terms.
+/// A single plain integer 0–180 is the visit total itself. Within a sum a bare number is just that many points
+/// (<c>120+39</c>, <c>T20+19</c>); the whole sum may not exceed 180. The parser does not know the match rules: <c>Bull</c>
+/// is always 50.
 /// </summary>
 public sealed record ScoreExpression(int Total, IReadOnlyList<int> Terms)
 {
     public const int MaxTotal = 180;
-    public const int MaxTerms = 3;
 
     public static ScoreParseResult Parse(string? input)
     {
@@ -71,11 +70,6 @@ public sealed record ScoreExpression(int Total, IReadOnlyList<int> Terms)
         }
 
         var parts = input.Split('+');
-        if (parts.Length > MaxTerms)
-        {
-            return ScoreParseResult.Failure(ScoreParseErrorCode.TooManyTerms, input.Trim());
-        }
-
         if (parts.Length == 1 && IsAllAsciiDigits(parts[0].Trim()))
         {
             return ParsePlainTotal(parts[0].Trim());
@@ -93,7 +87,10 @@ public sealed record ScoreExpression(int Total, IReadOnlyList<int> Terms)
             terms.Add(value);
         }
 
-        return ScoreParseResult.Success(new ScoreExpression(terms.Sum(), terms));
+        var total = terms.Sum();
+        return total > MaxTotal
+            ? ScoreParseResult.Failure(ScoreParseErrorCode.TooHigh, input.Trim())
+            : ScoreParseResult.Success(new ScoreExpression(total, terms));
     }
 
     private static ScoreParseResult ParsePlainTotal(string digits)
@@ -142,12 +139,9 @@ public sealed record ScoreExpression(int Total, IReadOnlyList<int> Terms)
         var number = int.Parse(numberText, System.Globalization.CultureInfo.InvariantCulture);
         if (multiplier == 0)
         {
-            // A bare number inside a sum: a single 1–20, the outer bull 25, or a miss (0).
-            if (number is 0 or 25 || number is >= 1 and <= 20)
-            {
-                value = number;
-                return true;
-            }
+            // A bare number inside a sum is any number (120+39: a total and a treble worked out by hand); the sum is checked as a whole.
+            value = number;
+            return true;
         }
         else if (number is >= 1 and <= 20)
         {

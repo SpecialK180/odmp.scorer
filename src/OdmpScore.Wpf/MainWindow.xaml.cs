@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         }
         else if (e.Key == System.Windows.Input.Key.Escape)
         {
-            match.Undo();
+            match.Escape();
             e.Handled = true;
         }
     }
@@ -71,6 +71,23 @@ public partial class MainWindow : Window
             }));
     }
 
+    // The input line becomes usable again (new leg, answer given, match resumed): it takes the focus at once, without a click.
+    private void OnInputAvailabilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBox { IsVisible: true, IsEnabled: true } box)
+        {
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Input,
+                new Action(() =>
+                {
+                    if (box.IsVisible && box.IsEnabled && System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox { IsVisible: true })
+                    {
+                        box.Focus();
+                    }
+                }));
+        }
+    }
+
     // Puts the cursor into the input line of the score table, if it is there.
     private void FocusInput()
     {
@@ -78,6 +95,25 @@ public partial class MainWindow : Window
         {
             input.Focus();
         }
+    }
+
+    private static FrameworkElement? FindElement(DependencyObject parent, string name)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement { Name: var n } element && n == name)
+            {
+                return element;
+            }
+
+            if (FindElement(child, name) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private static System.Windows.Controls.TextBox? FindByName(DependencyObject parent, string name)
@@ -102,9 +138,11 @@ public partial class MainWindow : Window
     // The newest rows and the input cell stay in view.
     private void OnScoreScrollChanged(object sender, System.Windows.Controls.ScrollChangedEventArgs e)
     {
-        if (e.ExtentHeightChange > 0 && sender is System.Windows.Controls.ScrollViewer viewer)
+        if (e.ExtentHeightChange > 0 && sender is System.Windows.Controls.ScrollViewer viewer
+            && FindElement(viewer, "InputRow") is { } inputRow)
         {
-            viewer.ScrollToBottom();
+            // The empty rows below the input stay out of view: the line being played is the last one that is shown.
+            inputRow.BringIntoView();
         }
     }
 

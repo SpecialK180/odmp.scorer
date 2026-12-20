@@ -415,7 +415,7 @@ The match so far is saved and the program goes on. Details are in the log: {1}</
   <data name="Summary.Legs" xml:space="preserve"><value>All legs (click shows the leg in the table)</value></data>
   <data name="Summary.Winner" xml:space="preserve"><value>Winner</value></data>
   <data name="Summary.Finish" xml:space="preserve"><value>Finish</value></data>
-  <data name="Summary.DartsOf" xml:space="preserve"><value>Darts ({0})</value></data>
+  <data name="Summary.DartsOf" xml:space="preserve"><value>Darts</value></data>
   <data name="Summary.RoundLimit" xml:space="preserve"><value>Round limit</value></data>
   <data name="Summary.Abandoned" xml:space="preserve"><value>Abandoned</value></data>
   <data name="Summary.ShowSummary" xml:space="preserve"><value>Show summary</value></data>

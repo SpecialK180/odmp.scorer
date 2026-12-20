@@ -410,8 +410,25 @@ public sealed class SyncOrchestrator : ISnapshotSource, IDisposable
 
     private static string Id(Guid matchId) => matchId.ToString("D");
 
-    private void Queue(string id, Tracked tracked, MatchSnapshot snapshot) =>
-        QueueSnapshot(id, tracked.Metadata, tracked.ResultOnly, snapshot);
+    /// <summary>
+    /// When set, the messages of the match are made and queued behind the game (in order), so an input does not wait for validation and the
+    /// disk; <see cref="BackgroundWriter.Flush"/> waits for them. Without it they are queued before the call returns.
+    /// </summary>
+    public BackgroundWriter? Writer { get; set; }
+
+    private void Queue(string id, Tracked tracked, MatchSnapshot snapshot)
+    {
+        var metadata = tracked.Metadata;
+        var resultOnly = tracked.ResultOnly;
+        if (Writer is { } writer)
+        {
+            writer.Post(() => QueueSnapshot(id, metadata, resultOnly, snapshot));
+        }
+        else
+        {
+            QueueSnapshot(id, metadata, resultOnly, snapshot);
+        }
+    }
 
     private void QueueSnapshot(string id, MatchMetadata metadata, bool resultOnly, MatchSnapshot snapshot)
     {

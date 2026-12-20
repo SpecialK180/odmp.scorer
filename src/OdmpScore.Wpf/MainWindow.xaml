@@ -90,7 +90,7 @@
                 </TextBlock>
                 <TextBox x:Name="CellEditBox" views:ScoreInputFilter.IsEnabled="True" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"
                          TextAlignment="Center" VerticalContentAlignment="Center" BorderThickness="3" BorderBrush="{DynamicResource AccentBrush}"
-                         Background="{DynamicResource InputCellBrush}" Foreground="#FF000000" CaretBrush="#FF0B2870"
+                         Background="{DynamicResource InputCellBrush}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
                          FontSize="{Binding DataContext.TableFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
                          Text="{Binding DataContext.Match.InputText, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}"
                          PreviewKeyDown="OnEditKeyDown" IsVisibleChanged="OnEditVisibleChanged" />
@@ -107,10 +107,15 @@
             <Setter Property="Padding" Value="0,6" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <Style x:Key="EmptyCell" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource TableBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,2,2" />
+        </Style>
         <Style x:Key="TableCell" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource TableBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderThickness" Value="0,0,2,2" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter Property="Background" Value="{DynamicResource InputCellBrush}" />
@@ -120,7 +125,7 @@
         <Style x:Key="MiddleCell" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource MiddleColumnBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource GridLineBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderThickness" Value="0,0,2,2" />
         </Style>
         <DataTemplate x:Key="StatisticLineTemplate">
             <DockPanel Margin="0,3">
@@ -166,6 +171,29 @@
                 <Border Grid.Column="7" Style="{StaticResource TableCell}" DataContext="{Binding Third}">
                     <TextBlock Style="{StaticResource CellText}" Text="{Binding Remaining}" />
                 </Border>
+            </Grid>
+        </DataTemplate>
+        <!-- An empty round of the table: only the lines and the number of darts, so many of them stay cheap. -->
+        <DataTemplate x:Key="PlaceholderRowTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="{Binding SecondDartsWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdScoredWidth}" />
+                    <ColumnDefinition Width="{Binding ThirdToGoWidth}" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource EmptyCell}"><TextBlock Style="{StaticResource CellText}" Text=" " /></Border>
+                <Border Grid.Column="1" Style="{StaticResource EmptyCell}" />
+                <Border Grid.Column="2" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource DartsText}" Text="{Binding Darts}" /></Border>
+                <Border Grid.Column="3" Style="{StaticResource EmptyCell}" />
+                <Border Grid.Column="4" Style="{StaticResource EmptyCell}" />
+                <Border Grid.Column="5" Style="{StaticResource MiddleCell}"><TextBlock Style="{StaticResource DartsText}" Text="{Binding Darts}" /></Border>
+                <Border Grid.Column="6" Style="{StaticResource EmptyCell}" />
+                <Border Grid.Column="7" Style="{StaticResource EmptyCell}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="SummaryStatRowTemplate">
@@ -304,7 +332,7 @@
                     </Style>
                 </DockPanel.Style>
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
-                    <StackPanel x:Name="DecisionPanel" Visibility="{Binding HasDecision, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,8">
+                    <StackPanel x:Name="DecisionPanel" Visibility="{Binding IsDecisionVisible, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,8">
                         <TextBlock x:Name="DecisionTitle" Text="{Binding Decision.Title}" FontWeight="Bold" Margin="0,0,0,4" />
                         <ItemsControl x:Name="DecisionButtons" ItemsSource="{Binding Decision.Options}">
                             <ItemsControl.ItemsPanel>
@@ -393,9 +421,10 @@
                             <ContentControl Grid.Column="0" Grid.ColumnSpan="8" Content="{Binding PendingRow}" ContentTemplate="{StaticResource ScoreRowTemplate}" />
                             <TextBox x:Name="InputBox" views:ScoreInputFilter.IsEnabled="True" Grid.Column="{Binding InputColumn}" BorderThickness="3" Margin="0,0,0,1" TextAlignment="Center" VerticalContentAlignment="Center"
                                      BorderBrush="{DynamicResource AccentBrush}"
-                                     Background="{DynamicResource InputCellBrush}" Foreground="#FF000000" CaretBrush="#FF0B2870"
+                                     Background="{DynamicResource InputCellBrush}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
                                      FontSize="{Binding DataContext.TableFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
                                      Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEnterScores}"
+                                     IsVisibleChanged="OnInputAvailabilityChanged" IsEnabledChanged="OnInputAvailabilityChanged"
                                      ToolTip="{Binding Source={x:Static res:Strings.Texts}, Path=[Match_Input]}">
                                 <TextBox.Style>
                                     <Style TargetType="TextBox">
@@ -407,15 +436,20 @@
                                             <DataTrigger Binding="{Binding IsAwaitingStarter}" Value="True">
                                                 <Setter Property="Visibility" Value="Hidden" />
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasLegShot}" Value="True">
+                                                <Setter Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBox.Style>
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding SubmitCommand}" />
-                                    <KeyBinding Key="Escape" Command="{Binding UndoCommand}" />
+                                    <KeyBinding Key="Escape" Command="{Binding EscapeCommand}" />
                                 </TextBox.InputBindings>
                             </TextBox>
                         </Grid>
+                        <!-- Empty rows below: the table is drawn down to the round limit, or in steps of 30 rounds. -->
+                        <ItemsControl x:Name="PlaceholderRows" ItemsSource="{Binding PlaceholderRows}" ItemTemplate="{StaticResource PlaceholderRowTemplate}" IsTabStop="False" Focusable="False" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

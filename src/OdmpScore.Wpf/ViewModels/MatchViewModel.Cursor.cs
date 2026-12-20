@@ -142,6 +142,7 @@ public sealed partial class MatchViewModel
         }
 
         _editing = false;
+        _cursor = null;
         InputText = string.Empty;
         Say(result.Warning is null ? string.Empty : MatchTexts.Describe(result.Warning), result.Warning is not null);
         Refresh();
@@ -172,8 +173,8 @@ public sealed partial class MatchViewModel
     }
 
     /// <summary>
-    /// A click on a cell of the table. Before the first dart it chooses the starter (the side of the column). A cell with a visit is
-    /// selected by the first click and opened for a new score by the next one.
+    /// A click on a cell of the table. Before the first dart it chooses the starter (the side of the column). A cell with a visit is opened for a new score
+    /// by a single click.
     /// </summary>
     public bool ClickCell(int leg, int round, int side)
     {
@@ -201,6 +202,7 @@ public sealed partial class MatchViewModel
             InputText = string.Empty;
         }
 
-        return SelectCell(leg, round, side);
+        // One click on a cell with a visit opens it for a new score; the other cells are not touched.
+        return SelectCell(leg, round, side) && BeginEdit();
     }
 }

@@ -104,7 +104,7 @@ public sealed class EditCellTests : IDisposable
         Assert.False(vm.IsEditingCell);
         Assert.Equal<string>(["20", "56"], vm.Remaining);
         Assert.Equal("55", vm.Rows[0].Cells[0]);
-        Assert.True(vm.HasCursor);
+        Assert.False(vm.HasCursor);
     }
 
     [Fact]

@@ -45,6 +45,7 @@ public sealed partial class MatchViewModel
             if (SetProperty(ref _decision, value))
             {
                 OnPropertyChanged(nameof(HasDecision));
+                OnPropertyChanged(nameof(IsDecisionVisible));
                 ChooseCommand.NotifyCanExecuteChanged();
             }
         }

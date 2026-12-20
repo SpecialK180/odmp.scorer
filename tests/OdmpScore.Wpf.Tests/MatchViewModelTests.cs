@@ -182,7 +182,7 @@ public sealed class MatchViewModelTests : IDisposable
     [InlineData("T21", "is not a valid field")]
     [InlineData("abc", "cannot be read")]
     [InlineData("181", "at most 180")]
-    [InlineData("T20+T20+T20+T20", "At most three darts")]
+    [InlineData("T20+T20+T20+T20", "at most 180")]
     public void An_input_that_cannot_be_read_stays_in_the_line_with_a_german_hint(string text, string hint)
     {
         var vm = Match(rules: GameRules.FromFirstTo(1, startScore: 501).Value!);
@@ -365,6 +365,13 @@ public sealed class MatchViewModelTests : IDisposable
         Enter(vm, "45");
         Enter(vm, "41");
         vm.ConfirmCheckout(2);
+
+        // The notice at the end of the leg is open: the table still shows the leg that was won, until it is confirmed.
+        Assert.True(vm.HasLegShot);
+        Assert.Equal(1, vm.LegNumber);
+        Assert.Equal<string>(["0", "56"], vm.Remaining);
+        Assert.Equal(2, vm.Rows.Count);
+        vm.Submit();
 
         Assert.False(vm.IsFinished);
         Assert.Equal(2, vm.LegNumber);

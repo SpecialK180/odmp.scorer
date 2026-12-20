@@ -71,24 +71,30 @@ public class ScoreExpressionTests
     [InlineData("20+1", 21)]
     [InlineData("T20+0+0", 60)]
     [InlineData("B+25", 75)]
+    [InlineData("39+20+20", 79)]
+    [InlineData("60+22", 82)]
+    [InlineData("120+39", 159)]
+    [InlineData("T20+19", 79)]
+    [InlineData("60+60+60", 180)]
+    [InlineData("1+1+1+1+1", 5)]
     public void Terms_are_summed_regardless_of_case_and_spaces(string input, int expected)
     {
         Assert.Equal(expected, Ok(input).Total);
     }
 
     [Fact]
-    public void In_a_sum_a_bare_number_is_a_single()
+    public void In_a_sum_a_bare_number_counts_as_it_is()
     {
         Assert.Equal<int>([19, 20], Ok("19+20").Terms);
     }
 
     [Theory]
-    [InlineData("20+20+20+20")]
     [InlineData("T20+T20+T20+1")]
-    [InlineData("1+1+1+1+1")]
-    public void More_than_three_terms_are_rejected(string input)
+    [InlineData("120+61")]
+    [InlineData("100+50+50")]
+    public void A_sum_above_180_is_rejected(string input)
     {
-        Assert.Equal(ScoreParseErrorCode.TooManyTerms, Fail(input).Code);
+        Assert.Equal(ScoreParseErrorCode.TooHigh, Fail(input).Code);
     }
 
     [Theory]
@@ -105,9 +111,6 @@ public class ScoreExpressionTests
     [InlineData("D0", "D0")]
     [InlineData("T0", "T0")]
     [InlineData("S21", "S21")]
-    [InlineData("20+21", "21")]
-    [InlineData("19+60", "60")]
-    [InlineData("T20+26", "26")]
     public void Invalid_sectors_are_rejected_with_the_offending_term(string input, string fragment)
     {
         var error = Fail(input);

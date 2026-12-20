@@ -170,7 +170,7 @@ public sealed class HistoryViewModel : ObservableObject
         }
     }
 
-    /// <summary>The title of the leg shown with who began and who won (<c>Leg 2 · Beginn: A · Sieger: B</c>).</summary>
+    /// <summary>The title of the leg shown with who began and who won (<c>Leg 2 · Started: A · Winner: B</c>).</summary>
     public string LegInfo
     {
         get => _legInfo;

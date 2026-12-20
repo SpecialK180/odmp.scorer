@@ -47,7 +47,7 @@ The data lives in `%LOCALAPPDATA%\OdmpScore\` (`settings.json`, `token.bin`, `se
 
 - **New match** (Ctrl+N): 2–3 sides, each human or computer (level 1–12), rules, optionally a scheduled match. Then choose the starter (keys 1–3 or the button).
 - **Input:** a number (`60`) or an expression (`T19+D19+19`), Enter confirms. Esc takes the last visit back. When the remaining score falls to 0 the program asks for the number of darts (keys 1–3).
-- **Editing earlier visits:** click a cell of the table or select it with Ctrl+arrows (also in earlier legs), Enter opens it, type the new number, Enter accepts, Esc cancels. Inconsistent changes are refused with a reason.
+- **Editing earlier visits:** a single click on a cell of the table opens it (also in earlier legs; the other cells stay untouched), or select it with Ctrl+arrows and press Enter; type the new number, Enter accepts, Esc cancels. Inconsistent changes are refused with a reason.
 - **Changing the starter:** at the beginning of every leg (as long as nothing has been thrown) a click on the input cell of the player who should start is enough.
 - **Three players:** three names in the header with the legs won (with sets: sets and legs of the set), two small rows in the remaining-score cards (average, first 9, best leg, high out).
 - **End of the match:** the program shows the summary (result, all figures, a list of all legs with starter, winner, darts and finish); a click on a leg opens it in the table, Match → "Summary on/off" switches.

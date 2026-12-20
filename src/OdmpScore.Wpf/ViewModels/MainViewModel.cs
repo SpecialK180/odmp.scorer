@@ -283,6 +283,7 @@ public sealed class MainViewModel : ObservableObject
         if (match is not null)
         {
             match.PropertyChanged += OnMatchChanged;
+            match.PromptLegShot = PromptLegShot;
             SetPlayers(match.PlayerNames);
             RemainingTexts = match.Remaining;
             RemainingCells = match.RemainingCells;
@@ -652,6 +653,9 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Queues the match of a CSV file for sending (<see cref="AppServices.SendCsv"/>). Set by the application.</summary>
     public Func<string, CsvSendResult>? SendCsvFile { get; set; }
 
+    /// <summary>Asks at the end of a leg or of the match (message box with OK and Cancel); see <see cref="MatchViewModel.PromptLegShot"/>. Set by the application.</summary>
+    public Action<string, Action<bool>>? PromptLegShot { get; set; }
+
     /// <summary>Shows a sentence to the operator (a message box). Set by the application.</summary>
     public Action<string>? ShowMessage { get; set; }
 
@@ -801,7 +805,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Opens the window of the statistics of the players over the whole history (set by the program).</summary>
     public Action? OpenPlayerStats { get; set; }
 
-    /// <summary>The menu item "Spieler-Statistik".</summary>
+    /// <summary>The menu item for the player statistics.</summary>
     public IRelayCommand OpenPlayerStatsCommand => _openPlayerStatsCommand ??= new RelayCommand(() => OpenPlayerStats?.Invoke(), () => OpenPlayerStats is not null);
 
     private IRelayCommand? _openPlayerStatsCommand;

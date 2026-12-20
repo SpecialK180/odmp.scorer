@@ -95,19 +95,14 @@ public sealed class ScoreTableInteractionTests : IDisposable
     }
 
     [Fact]
-    public void Clicking_a_score_once_selects_it_and_clicking_it_again_opens_it_for_a_change()
+    public void Clicking_a_score_once_opens_it_for_a_change()
     {
         var vm = NewMatch();
         Throw(vm, 60, 45);
 
         Assert.True(vm.ClickCell(0, 0, 0));
+
         Assert.True(vm.HasCursor);
-        Assert.False(vm.IsEditingCell);
-        Assert.True(vm.Rows[0].Items![0].IsSelected);
-        Assert.False(vm.Rows[0].Items![0].IsEditing);
-
-        Assert.True(vm.ClickCell(0, 0, 0));
-
         Assert.True(vm.IsEditingCell);
         Assert.Equal("60", vm.InputText);
         Assert.True(vm.Rows[0].Items![0].IsEditing);
@@ -121,18 +116,18 @@ public sealed class ScoreTableInteractionTests : IDisposable
     }
 
     [Fact]
-    public void Clicking_another_cell_while_changing_one_closes_the_first_and_selects_the_other()
+    public void Clicking_another_cell_while_changing_one_closes_the_first_and_opens_the_other()
     {
         var vm = NewMatch();
         Throw(vm, 60, 45);
         vm.ClickCell(0, 0, 0);
-        vm.ClickCell(0, 0, 0);
 
         Assert.True(vm.ClickCell(0, 0, 1));
 
-        Assert.False(vm.IsEditingCell);
-        Assert.True(vm.Rows[0].Items![1].IsSelected);
-        Assert.Equal(string.Empty, vm.InputText);
+        Assert.True(vm.IsEditingCell);
+        Assert.False(vm.Rows[0].Items![0].IsEditing);
+        Assert.True(vm.Rows[0].Items![1].IsEditing);
+        Assert.Equal("45", vm.InputText);
         Assert.Equal("441", vm.Remaining[0]);
     }
 

@@ -146,6 +146,12 @@ public sealed class SessionStore
     /// <summary>Writes the match as it is now.</summary>
     public SaveResult Save(MatchSession session, MatchMetadata metadata) => _file.Save(StoredSession.From(session, metadata));
 
+    /// <summary>Takes the match down as it is now, to be written later (<see cref="Write"/>) from another thread; the result does not change with the match.</summary>
+    public static StoredSession Capture(MatchSession session, MatchMetadata metadata) => StoredSession.From(session, metadata);
+
+    /// <summary>Writes a match taken down by <see cref="Capture"/>.</summary>
+    public SaveResult Write(StoredSession stored) => _file.Save(stored);
+
     /// <summary>Removes the file (the match ended and went to the history, or the operator discarded it).</summary>
     public bool Delete() => _file.Delete();
 }
@@ -169,11 +175,21 @@ public sealed class SessionRecorder : IDisposable
     private readonly Func<MatchMetadata> _metadata;
     private readonly HistoryStore? _history;
     private readonly Func<int> _historyLimit;
+    private readonly BackgroundWriter? _writer;
+    private readonly Guid _matchId;
+    private readonly object _io = new();
+    private StoredSession? _pending;
+    private bool _scheduled;
     private bool _archived;
 
     /// <param name="history">Where finished matches go; <c>null</c> keeps the session file until the app removes it.</param>
     /// <param name="historyLimit">The number of matches the history keeps (0 = all), read at every write.</param>
-    public SessionRecorder(SessionStore store, MatchSession session, Func<MatchMetadata> metadata, HistoryStore? history = null, Func<int>? historyLimit = null)
+    /// <param name="writer">
+    /// With a writer the file of a running match is written in the background: the state is taken down at once, the writing (and the wait for
+    /// the disk) happens behind the game, and a change that comes while one is written replaces the one waiting. The end of a match is
+    /// always written at once. Without a writer every change is written before the game goes on.
+    /// </param>
+    public SessionRecorder(SessionStore store, MatchSession session, Func<MatchMetadata> metadata, HistoryStore? history = null, Func<int>? historyLimit = null, BackgroundWriter? writer = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(session);
@@ -183,6 +199,8 @@ public sealed class SessionRecorder : IDisposable
         _metadata = metadata;
         _history = history;
         _historyLimit = historyLimit ?? (() => 0);
+        _writer = writer;
+        _matchId = session.Snapshot.MatchId;
         _session.MatchChanged += OnChanged;
         Save();
     }
@@ -195,6 +213,16 @@ public sealed class SessionRecorder : IDisposable
 
     /// <summary>Writes the session now (also after the data to send along changed).</summary>
     public SaveResult Save()
+    {
+        lock (_io)
+        {
+            // What waits in the background is older than this state.
+            _pending = null;
+            return SaveNow();
+        }
+    }
+
+    private SaveResult SaveNow()
     {
         var metadata = _metadata();
         SaveResult result;
@@ -235,5 +263,55 @@ public sealed class SessionRecorder : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _session.MatchChanged -= OnChanged;
 
-    private void OnChanged(object? sender, MatchChangedEventArgs e) => Save();
+    private void OnChanged(object? sender, MatchChangedEventArgs e)
+    {
+        if (_writer is null || (_history is not null && _session.Snapshot.Phase == MatchPhase.Finished))
+        {
+            Save();
+            return;
+        }
+
+        var stored = SessionStore.Capture(_session, _metadata());
+        lock (_io)
+        {
+            _pending = stored;
+            if (_scheduled)
+            {
+                return;
+            }
+
+            _scheduled = true;
+        }
+
+        _writer.Post(WritePending);
+    }
+
+    private void WritePending()
+    {
+        SaveResult? result;
+        lock (_io)
+        {
+            _scheduled = false;
+            var stored = _pending;
+            _pending = null;
+            if (stored is null)
+            {
+                return;
+            }
+
+            result = _store.Write(stored);
+            if (result.IsSaved && _archived)
+            {
+                _history?.Remove(_matchId);
+                _archived = false;
+            }
+
+            LastResult = result;
+        }
+
+        if (!result.IsSaved)
+        {
+            SaveFailed?.Invoke(this, new SessionSaveFailedEventArgs(result));
+        }
+    }
 }

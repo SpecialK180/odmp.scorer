@@ -56,10 +56,10 @@ public static class MatchSummaryBuilder
             leg.Set is { } set ? Strings.Format("Summary.LegSet", set, leg.Number) : Strings.Format("Summary.LegTitle", leg.Number),
             names[leg.StarterSide],
             leg.WinnerSide is { } winner ? names[winner] : Dash,
-            string.Join(" / ", Enumerable.Range(0, names.Count).Select(side => leg.Visits.Where(v => v.SideIndex == side).Sum(v => v.DartsThrown).ToString(CultureInfo.InvariantCulture))),
+            leg.WinnerSide is { } darts ? leg.Visits.Where(v => v.SideIndex == darts).Sum(v => v.DartsThrown).ToString(CultureInfo.InvariantCulture) : Dash,
             FinishOf(leg))).ToList();
 
-        return new MatchSummary(Headline(snapshot, names), names, Strings.Format("Summary.DartsOf", string.Join(" / ", names)), stats, legs, [.. playerPanels.Select(p => p.Name)], playerStats);
+        return new MatchSummary(Headline(snapshot, names), names, Strings.Get("Summary.DartsOf"), stats, legs, [.. playerPanels.Select(p => p.Name)], playerStats);
     }
 
     /// <summary>One row per figure: totals first, then the averages, each block starting with a heading (every panel shows the same figures).</summary>

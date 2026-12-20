@@ -123,12 +123,12 @@ public sealed class HistoryTests : IDisposable
 
         Assert.Equal(3, vm.Legs.Count);
         Assert.Equal("Jane Doe", vm.Legs[0].Winner);
-        Assert.Equal("1 / 0", vm.Legs[0].Darts);
+        Assert.Equal("1", vm.Legs[0].Darts);
         Assert.Equal("40", vm.Legs[0].Finish);
         Assert.Equal("John Smith", vm.Legs[1].Winner);
-        Assert.Equal("3 / 5", vm.Legs[1].Darts);
+        Assert.Equal("5", vm.Legs[1].Darts);
         Assert.Equal("Jane Doe", vm.Legs[2].Winner);
-        Assert.Equal("3 / 0", vm.Legs[2].Darts);
+        Assert.Equal("3", vm.Legs[2].Darts);
         Assert.Same(vm.Legs[0], vm.SelectedLeg);
     }
 

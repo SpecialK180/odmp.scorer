@@ -6,7 +6,7 @@
         Title="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Title]}"
         Width="720" Height="780" MinWidth="600" MinHeight="520"
         WindowStartupLocation="CenterOwner"
-        FontFamily="{DynamicResource UiFont}" Typography.NumeralAlignment="Tabular"
+        FontFamily="{DynamicResource UiFont}" FontSize="14" Typography.NumeralAlignment="Tabular"
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
@@ -113,10 +113,11 @@
                                                 <Button Margin="6,0,0,0" Padding="8,0" Command="{Binding CreateNameCommand}"
                                                         Visibility="{Binding NameCanCreate, Converter={StaticResource BoolToVisibility}}"
                                                         Content="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_CreatePlayer]}" />
-                                                <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Level]}" VerticalAlignment="Center" Margin="12,0,4,0" />
+                                                <TextBlock Text="{Binding Source={x:Static res:Strings.Texts}, Path=[NewGame_Level]}" VerticalAlignment="Center" Margin="12,0,4,0"
+                                                           Visibility="{Binding IsComputer, Converter={StaticResource BoolToVisibility}}" />
                                                 <ComboBox Width="60" SelectedItem="{Binding ComputerLevel}"
                                                           ItemsSource="{Binding DataContext.ComputerLevels, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                          IsEnabled="{Binding IsComputer}" />
+                                                          Visibility="{Binding IsComputer, Converter={StaticResource BoolToVisibility}}" />
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
                                                         Visibility="{Binding DataContext.CanUseHandicap, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">

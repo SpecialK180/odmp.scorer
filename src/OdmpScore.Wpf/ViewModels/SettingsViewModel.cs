@@ -353,7 +353,7 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>Sends settings to the network (set by the program): the settings, the passphrase; returns how many networks it went to.</summary>
     public Func<SharedSettings, string, Task<int>>? SendToNetwork { get; set; }
 
-    /// <summary>"Einstellungen ans Heimnetzwerk senden": sends what is typed here, plus the colours in use.</summary>
+    /// <summary>"Send settings to the home network": sends what is typed here, plus the colours in use.</summary>
     public IAsyncRelayCommand SendToNetworkCommand => _sendCommand;
 
     /// <summary>Whether this program was installed by the setup; only such an installation looks for updates.</summary>

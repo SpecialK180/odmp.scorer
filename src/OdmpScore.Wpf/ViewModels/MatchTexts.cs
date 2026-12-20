@@ -50,7 +50,7 @@ internal static class MatchTexts
         return Strings.Format("Decision.LegShot", Darts(last.DartsThrown), snapshot.Sides[side].Name, Darts(total));
     }
 
-    // Under "Am Wurf": which player of the team throws next; only when the match records the throwers and they are chosen.
+    // Under "On throw": which player of the team throws next; only when the match records the throwers and they are chosen.
     internal static string ThrowerText(MatchSnapshot snapshot, int side) =>
         snapshot.RecordThrowers && !snapshot.ThrowersPending && snapshot.SideToThrow == side && snapshot.Sides[side].IsTeam && snapshot.CurrentLeg?.ThrowerToThrow is { } thrower
             ? Strings.Format("Match.Thrower", thrower.Name)

@@ -77,6 +77,80 @@ public sealed class DecisionTests : IDisposable
     }
 
     [Fact]
+    public void With_a_message_box_the_old_leg_stays_until_OK_and_the_panel_stays_closed()
+    {
+        var vm = Match(rules: GameRules.FromBestOf(3, startScore: 101).Value!);
+        string? shown = null;
+        Action<bool>? answer = null;
+        vm.PromptLegShot = (text, callback) =>
+        {
+            shown = text;
+            answer = callback;
+        };
+        Enter(vm, "60");
+        Enter(vm, "45");
+        Enter(vm, "41");
+        vm.Choose(2);
+
+        Assert.Equal("Game Shot 2 darts - Jane Doe - 5 darts", shown);
+        Assert.False(vm.IsDecisionVisible);
+        Assert.Equal(1, vm.LegNumber);
+        Assert.Equal<string>(["0", "56"], vm.Remaining);
+        Assert.Equal(["60", "45"], vm.CompletedRows.Concat([vm.PendingRow]).SelectMany(r => r.Cells).Where(c => c.Length > 0).Take(2));
+
+        answer!(true);
+
+        Assert.Equal(2, vm.LegNumber);
+        Assert.Equal<string>(["101", "101"], vm.Remaining);
+        Assert.True(vm.CanEnterScores);
+    }
+
+    [Fact]
+    public void Cancel_in_the_message_box_takes_the_finish_back()
+    {
+        var vm = Match(rules: GameRules.FromBestOf(3, startScore: 101).Value!);
+        Action<bool>? answer = null;
+        vm.PromptLegShot = (_, callback) => answer = callback;
+        Enter(vm, "60");
+        Enter(vm, "45");
+        Enter(vm, "41");
+        vm.Choose(2);
+
+        answer!(false);
+
+        Assert.Equal(1, vm.LegNumber);
+        Assert.False(vm.HasLegShot);
+    }
+
+    [Fact]
+    public void The_table_is_filled_with_empty_rows_down_to_a_chunk_of_thirty_rounds()
+    {
+        var vm = Match(rules: GameRules.FromBestOf(3, startScore: 501).Value!);
+
+        Assert.Equal(1, vm.PendingRow.Round);
+        Assert.Equal(2, vm.PlaceholderRows[0].Round);
+        Assert.Equal(30, vm.PlaceholderRows[^1].Round);
+
+        for (var i = 0; i < 22; i++)
+        {
+            Enter(vm, "1");
+        }
+
+        Assert.Equal(12, vm.PendingRow.Round);
+        Assert.Equal(13, vm.PlaceholderRows[0].Round);
+        Assert.Equal(30, vm.PlaceholderRows[^1].Round);
+
+        for (var i = 0; i < 20; i++)
+        {
+            Enter(vm, "1");
+        }
+
+        Assert.Equal(22, vm.PendingRow.Round);
+        Assert.Equal(23, vm.PlaceholderRows[0].Round);
+        Assert.Equal(60, vm.PlaceholderRows[^1].Round);
+    }
+
+    [Fact]
     public void Cancel_at_the_game_shot_takes_the_finish_back_and_the_leg_runs_again()
     {
         var vm = Match(rules: GameRules.FromBestOf(3, startScore: 101).Value!);

@@ -55,6 +55,7 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
 
         SubmitCommand = new RelayCommand(() => Submit(), () => CanEnterScores);
         UndoCommand = new RelayCommand(() => Undo());
+        EscapeCommand = new RelayCommand(() => Escape());
         RedoCommand = new RelayCommand(() => Redo());
         ToggleSummaryCommand = new RelayCommand(() => ToggleSummary(), () => IsFinished);
         BustCommand = new RelayCommand(() => Bust(), () => CanEnterScores);
@@ -64,7 +65,7 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
         ChooseCommand = new RelayCommand<int>(number => Choose(number), number => CanChoose(number));
         RequestEndMatchCommand = new RelayCommand(() => RequestEndMatch(), () => Phase == MatchPhase.Running);
 
-        _recorder = new SessionRecorder(services.Sessions, session, () => _metadata, services.History, () => services.Settings.HistoryLimit);
+        _recorder = new SessionRecorder(services.Sessions, session, () => _metadata, services.History, () => services.Settings.HistoryLimit, services.Writer);
         _csv = new CsvAutoSaver(
             services.Csv,
             session,
@@ -95,11 +96,7 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
     public ObservableCollection<ScoreRow> Rows { get; } = [];
 
     /// <summary>The rows above the line being played: <see cref="Rows"/> without the unfinished last round of the running leg.</summary>
-    public IReadOnlyList<ScoreRow> CompletedRows
-    {
-        get => _completedRows;
-        private set => SetProperty(ref _completedRows, value);
-    }
+    public IReadOnlyList<ScoreRow> CompletedRows => _completedRows;
 
     /// <summary>
     /// The round being played: the unfinished last round of the running leg (the visits already in it, the cell to throw empty), or an
@@ -257,7 +254,7 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
     public IReadOnlyList<StarterChoice> StarterChoices => [.. Session.Snapshot.Sides.Select((s, i) => new StarterChoice(i, s.Name))];
 
     /// <summary>The number of the leg shown (the running one, or the last).</summary>
-    public int LegNumber => Session.Snapshot.Legs.Count > 0 ? Session.Snapshot.Legs[^1].Number : 0;
+    public int LegNumber => Session.Snapshot.Legs.Count > 0 ? Session.Snapshot.Legs[ShowsEndedLeg(Session.Snapshot) ? ^2 : ^1].Number : 0;
 
     /// <summary>The score of the match for the header (<c>1 : 1</c>): the sets if the match is played in sets, else the legs.</summary>
     public string ScoreText
@@ -351,6 +348,15 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
 
     /// <summary>Whether the "Game Shot" notice at the end of a leg waits for OK (next leg) or Cancel (take the finish back).</summary>
     public bool HasLegShot => _legShotText is not null;
+
+    /// <summary>
+    /// Shows the "Game Shot" notice as a message box (set by the application): gets the text and a callback that is told whether the operator
+    /// pressed OK (next leg) or Cancel (take the finish back). Without it the notice is a question in the panel of the decisions.
+    /// </summary>
+    public Action<string, Action<bool>>? PromptLegShot { get; set; }
+
+    /// <summary>Whether the question panel shows the open decision (not the "Game Shot" notice, when a message box asks it).</summary>
+    public bool IsDecisionVisible => _decision is not null && !(_decision.Kind == DecisionKind.LegShot && PromptLegShot is not null);
 
     private static int CheckoutLegCount(MatchSnapshot snapshot) => snapshot.Legs.Count(l => l.EndedBy == LegEnd.Checkout);
 
@@ -662,7 +668,45 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
         return result.Status == EntryStatus.Accepted;
     }
 
-    /// <summary>Takes the last step back (Esc).</summary>
+    /// <summary>Esc: closes what is open (a question, the open cell, the cursor) but never takes a visit back.</summary>
+    public bool Escape()
+    {
+        if (HasLegShot)
+        {
+            return false;
+        }
+
+        if (_abortAsked)
+        {
+            return ResumeComputer();
+        }
+
+        if (LeaveCursor())
+        {
+            return true;
+        }
+
+        if (_endRequested)
+        {
+            _endRequested = false;
+            UpdateDecision();
+            return true;
+        }
+
+        if (HasPendingCheckout)
+        {
+            CancelCheckout();
+            Say(string.Empty, false);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Esc: see <see cref="Escape"/>.</summary>
+    public IRelayCommand EscapeCommand { get; }
+
+    /// <summary>Takes the last step back.</summary>
     public bool Undo()
     {
         if (HasLegShot)

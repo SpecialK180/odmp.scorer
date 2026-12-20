@@ -7,7 +7,7 @@ using OdmpScore.Wpf.ViewModels;
 
 namespace OdmpScore.Wpf.Tests;
 
-/// <summary>A doubles match on screen: the question who throws first for each team, the thrower under "Am Wurf", the panels per player.</summary>
+/// <summary>A doubles match on screen: the question who throws first for each team, the thrower under "On throw", the panels per player.</summary>
 public sealed class DoublesMatchTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "odmpscore-tests-" + Guid.NewGuid().ToString("N"));
