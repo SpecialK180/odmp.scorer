@@ -48,7 +48,7 @@
     <!-- Own Main (Program.cs): the updater's hooks must run before the application starts. -->
     <StartupObject>OdmpScore.Wpf.Program</StartupObject>
     <!-- The version of the program: sent as source.version and used as the release version by tools/Publish-Release.ps1. -->
-    <Version>1.2.3</Version>
+    <Version>1.2.4</Version>
   </PropertyGroup>
 
 </Project>

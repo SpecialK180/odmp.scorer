@@ -262,6 +262,47 @@ public sealed class ScoreTableInteractionTests : IDisposable
     }
 
     [Fact]
+    public void Rest_in_darts_with_a_selected_cell_corrects_that_cell_not_the_thrower_to_throw()
+    {
+        var vm = NewMatch();
+        Throw(vm, 180, 26, 180, 26, 81, 26, 30);
+
+        Assert.True(vm.SelectCell(0, 3, 0));
+        Assert.True(vm.CheckoutRemaining(2));
+
+        Assert.False(vm.HasCursor);
+        Assert.Equal(MatchPhase.Finished, vm.Phase);
+        var last = vm.Session.Snapshot.Legs[0].Visits[^1];
+        Assert.Equal((0, 60, 2), (last.SideIndex, last.Score, last.DartsThrown));
+    }
+
+    [Fact]
+    public void Rest_in_darts_with_a_selected_cell_that_cannot_finish_changes_nothing()
+    {
+        var vm = NewMatch();
+        Throw(vm, 180, 26, 180, 26, 81, 26, 30);
+
+        Assert.True(vm.SelectCell(0, 3, 0));
+        Assert.False(vm.CheckoutRemaining(1));
+
+        Assert.Equal(MatchPhase.Running, vm.Phase);
+        Assert.Equal(30, vm.Session.Snapshot.Legs[0].Visits[^1].Score);
+    }
+
+    [Fact]
+    public void Rest_in_darts_with_a_selected_checkout_cell_changes_its_dart_count()
+    {
+        var vm = NewMatch();
+        Throw(vm, 180, 26, 180, 26, 81, 26);
+        vm.CheckoutRemaining(3);
+
+        Assert.True(vm.SelectCell(0, 3, 0));
+        Assert.True(vm.CheckoutRemaining(2));
+
+        Assert.Equal(2, vm.Session.Snapshot.Legs[0].Visits[^1].DartsThrown);
+    }
+
+    [Fact]
     public void Without_sets_there_is_no_line_with_the_legs_of_the_set()
     {
         var vm = NewMatch();

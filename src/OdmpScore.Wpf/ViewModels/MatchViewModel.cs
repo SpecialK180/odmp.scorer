@@ -602,6 +602,12 @@ public sealed partial class MatchViewModel : ObservableObject, IDisposable
     public bool CheckoutRemaining(int darts)
     {
         _leftScoreMode = false;
+        if (_cursor is not null)
+        {
+            // A selected cell is corrected, like a typed score: the key counts for the thrower of that cell, not for the one to throw.
+            return CheckoutInCell(darts);
+        }
+
         if (!CanEnterScores)
         {
             Say(Strings.Get(HasPendingCheckout ? "Hint.PendingCheckout" : IsAwaitingRoundLimitDecision ? "Hint.RoundLimit" : Session.ThrowersPending ? "Hint.ThrowersPending" : "Hint.NotRunning"), false);

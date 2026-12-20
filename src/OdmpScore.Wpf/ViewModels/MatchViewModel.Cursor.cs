@@ -149,6 +149,88 @@ public sealed partial class MatchViewModel
         return true;
     }
 
+    /// <summary>
+    /// "Rest in N darts" on the selected cell. The checkout visit of a finished leg gets the new dart count. The last visit of the running
+    /// leg is taken back and entered again as the checkout of its thrower (the visit can then not have been a checkout before).
+    /// Any other cell cannot become a checkout: the leg would end earlier.
+    /// </summary>
+    private bool CheckoutInCell(int darts)
+    {
+        var c = _cursor!.Value;
+        var snapshot = Session.Snapshot;
+        var index = ScoreTable.VisitIndex(snapshot, c.Leg, c.Round, c.Side);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var leg = snapshot.Legs[c.Leg];
+        var visit = leg.Visits[index];
+        var isLast = index == leg.Visits.Count - 1;
+        var isRunningLeg = c.Leg == snapshot.Legs.Count - 1 && snapshot.CurrentLeg is not null;
+        var isCheckout = leg.EndedBy == LegEnd.Checkout && isLast;
+
+        bool done;
+        if (isCheckout)
+        {
+            var edited = Session.EditVisit(c.Leg, index, visit.Score, darts, _services.Settings.ImpossibleScores);
+            done = edited.Status != EntryStatus.Rejected;
+            if (!done)
+            {
+                Say(MatchTexts.Describe(edited.Rejection), false);
+            }
+        }
+        else if (isRunningLeg && isLast && !HasPendingCheckout && !IsAwaitingRoundLimitDecision && !Session.ThrowersPending)
+        {
+            done = ReplaceLastVisitWithCheckout(c.Leg, index, darts);
+        }
+        else
+        {
+            Say(Strings.Format("Hint.RestInDarts", darts), false);
+            return false;
+        }
+
+        if (!done)
+        {
+            return false;
+        }
+
+        _editing = false;
+        _cursor = null;
+        InputText = string.Empty;
+        Say(string.Empty, false);
+        Refresh();
+        return true;
+    }
+
+    private bool ReplaceLastVisitWithCheckout(int legIndex, int visitIndex, int darts)
+    {
+        var visitsBefore = Session.Snapshot.Legs[legIndex].Visits.Count;
+        if (Session.Undo().Status != EntryStatus.Accepted)
+        {
+            return false;
+        }
+
+        var after = Session.Snapshot;
+        if (after.Legs.Count != legIndex + 1 || after.Legs[legIndex].Visits.Count != visitsBefore - 1 || visitsBefore - 1 != visitIndex)
+        {
+            // The last step was not this visit (an edit): leave everything as it was.
+            Session.Redo();
+            Say(Strings.Format("Hint.RestInDarts", darts), false);
+            return false;
+        }
+
+        var result = Session.CheckoutRemaining(darts);
+        if (result.Status != EntryStatus.Accepted)
+        {
+            Session.Redo();
+            Say(Strings.Format("Hint.RestInDarts", darts), false);
+            return false;
+        }
+
+        return true;
+    }
+
     /// <summary>Esc: closes the open cell, then the cursor. Returns whether there was something to close.</summary>
     private bool LeaveCursor()
     {
