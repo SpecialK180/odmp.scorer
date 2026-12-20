@@ -135,6 +135,24 @@ public sealed partial class MatchViewModel
         }
 
         var result = Session.EditVisit(c.Leg, index, parsed.Value!.Total, null, _services.Settings.ImpossibleScores);
+        if (result.Status == EntryStatus.Rejected && result.Rejection?.Code == "edit.reaches_zero" && CanReplaceLastVisit(c.Leg, index))
+        {
+            // The corrected score finishes the leg: it is entered like a normal visit, so the number of darts is asked.
+            var entered = ReplaceLastVisit(c.Leg, index, () => Session.EnterScore(parsed.Value!.Total, _services.Settings.ImpossibleScores), null);
+            if (entered is null)
+            {
+                return false;
+            }
+
+            _editing = false;
+            _cursor = null;
+            InputText = string.Empty;
+            Say(string.Empty, false);
+            PendingCheckout = entered.CheckoutDartCounts;
+            Refresh();
+            return true;
+        }
+
         if (result.Status == EntryStatus.Rejected)
         {
             Say(MatchTexts.Describe(result.Rejection), false);
@@ -203,12 +221,27 @@ public sealed partial class MatchViewModel
         return true;
     }
 
-    private bool ReplaceLastVisitWithCheckout(int legIndex, int visitIndex, int darts)
+    private bool CanReplaceLastVisit(int legIndex, int visitIndex)
+    {
+        var snapshot = Session.Snapshot;
+        return snapshot.CurrentLeg is not null
+            && legIndex == snapshot.Legs.Count - 1
+            && visitIndex == snapshot.Legs[legIndex].Visits.Count - 1
+            && !HasPendingCheckout
+            && !IsAwaitingRoundLimitDecision
+            && !Session.ThrowersPending;
+    }
+
+    private bool ReplaceLastVisitWithCheckout(int legIndex, int visitIndex, int darts) =>
+        ReplaceLastVisit(legIndex, visitIndex, () => Session.CheckoutRemaining(darts), Strings.Format("Hint.RestInDarts", darts)) is not null;
+
+    // Takes the last visit back and enters another one for its thrower; if that is refused, the visit is brought back.
+    private SessionResult? ReplaceLastVisit(int legIndex, int visitIndex, Func<SessionResult> enter, string? hint)
     {
         var visitsBefore = Session.Snapshot.Legs[legIndex].Visits.Count;
         if (Session.Undo().Status != EntryStatus.Accepted)
         {
-            return false;
+            return null;
         }
 
         var after = Session.Snapshot;
@@ -216,19 +249,19 @@ public sealed partial class MatchViewModel
         {
             // The last step was not this visit (an edit): leave everything as it was.
             Session.Redo();
-            Say(Strings.Format("Hint.RestInDarts", darts), false);
-            return false;
+            Say(hint ?? string.Empty, false);
+            return null;
         }
 
-        var result = Session.CheckoutRemaining(darts);
-        if (result.Status != EntryStatus.Accepted)
+        var result = enter();
+        if (result.Status == EntryStatus.Rejected)
         {
             Session.Redo();
-            Say(Strings.Format("Hint.RestInDarts", darts), false);
-            return false;
+            Say(hint ?? MatchTexts.Describe(result.Rejection), false);
+            return null;
         }
 
-        return true;
+        return result;
     }
 
     /// <summary>Esc: closes the open cell, then the cursor. Returns whether there was something to close.</summary>

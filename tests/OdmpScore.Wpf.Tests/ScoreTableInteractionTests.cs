@@ -277,6 +277,24 @@ public sealed class ScoreTableInteractionTests : IDisposable
     }
 
     [Fact]
+    public void Typing_the_rest_into_the_last_cell_ends_the_leg_and_asks_for_the_darts()
+    {
+        var vm = NewMatch();
+        Throw(vm, 180, 26, 180, 26, 81, 26, 30);
+
+        Assert.True(vm.ClickCell(0, 3, 0));
+        vm.InputText = "60";
+        Assert.True(vm.Submit());
+
+        Assert.True(vm.HasPendingCheckout);
+        Assert.False(vm.HasCursor);
+        Assert.True(vm.ConfirmCheckout(2));
+        Assert.Equal(MatchPhase.Finished, vm.Phase);
+        var last = vm.Session.Snapshot.Legs[0].Visits[^1];
+        Assert.Equal((0, 60, 2), (last.SideIndex, last.Score, last.DartsThrown));
+    }
+
+    [Fact]
     public void Rest_in_darts_with_a_selected_cell_that_cannot_finish_changes_nothing()
     {
         var vm = NewMatch();
